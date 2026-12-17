@@ -24,7 +24,10 @@ jobs:
           gradle-version: "8.9"
 
       - name: Decode and extract project source
-        run: mkdir project && base64 -d source.tar.gz.b64 | tar -xz -C project
+        run: cat source.part* > source.tar.gz.b64 && base64 -d source.tar.gz.b64 | tar -xz -C project
+
+      - name: Prepare source directory
+        run: mkdir -p project
 
       - name: Build debug APK
         working-directory: project
