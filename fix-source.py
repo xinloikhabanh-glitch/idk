@@ -4,7 +4,7 @@ source = Path("project/app/src/main/java/com/tridung/shizukuoptimizer/MainActivi
 text = source.read_text(encoding="utf-8")
 
 # Escape the find command's parentheses inside the Kotlin string literal.
-text = text.replace(r"\\(", r"\\\\(").replace(r"\\)", r"\\\\)")
+text = text.replace(r"\(", r"\\(").replace(r"\)", r"\\)")
 
 old = 'val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)'
 new = '''val method = Shizuku::class.java.getDeclaredMethod(
