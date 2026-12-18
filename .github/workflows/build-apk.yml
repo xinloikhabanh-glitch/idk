@@ -1,4 +1,4 @@
-name: Build TriDung TouchBoost 3.0 APK
+name: Build TriDung TouchBoost 3.0 APK # source overlay enabled
 
 on:
   push:
