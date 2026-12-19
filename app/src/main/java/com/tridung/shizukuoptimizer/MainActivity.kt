@@ -64,6 +64,9 @@ class MainActivity : AppCompatActivity() {
         b.btnApply.setOnClickListener { applySettings() }
         b.btnRestore.setOnClickListener { restoreSettings() }
         b.btnGenerateBrevent.setOnClickListener { generateModule() }
+        b.btnDiagnostics.setOnClickListener { runDiagnostics() }
+        val rates = windowManager.defaultDisplay.supportedModes.map { String.format(Locale.US, "%.0f", it.refreshRate) }.distinct().joinToString(" / ")
+        b.tvRefreshSupported.text = "Tần số quét máy hỗ trợ: $rates Hz"
         updateStatus()
         refreshInfo()
     }
@@ -96,6 +99,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun applySettings() {
         if (!ready()) return
+        val refreshText = b.etRefreshRate.text.toString().trim()
+        val refresh = if (refreshText.isEmpty()) null else refreshText.toFloatOrNull()
+        val supported = windowManager.defaultDisplay.supportedModes.map { it.refreshRate }.distinct()
+        if (refreshText.isNotEmpty() && (refresh == null || supported.none { kotlin.math.abs(it - refresh) < 0.6f })) {
+            log("Tần số quét không được hỗ trợ. Các mức máy báo cáo: " + supported.joinToString { String.format(Locale.US, "%.0f", it) } + " Hz"); return
+        }
         val pointer = b.seekPointerSpeed.progress - 7
         val anim = scale()
         val dpiText = b.etDpi.text.toString().trim()
@@ -107,12 +116,22 @@ class MainActivity : AppCompatActivity() {
                 val original = capture()
                 if (original != null) prefs.edit().putBoolean("saved", true).putString("values", original).apply()
             }
+            if (refresh != null && !prefs.getBoolean("refresh_saved", false)) {
+                val peak = raw("settings get system peak_refresh_rate").out.trim()
+                val min = raw("settings get system min_refresh_rate").out.trim()
+                prefs.edit().putString("refresh_peak", peak).putString("refresh_min", min).putBoolean("refresh_saved", true).apply()
+            }
             val out = mutableListOf<String>()
             out += shell("settings put system pointer_speed $pointer")
             out += shell("settings put global window_animation_scale $anim")
             out += shell("settings put global transition_animation_scale $anim")
             out += shell("settings put global animator_duration_scale $anim")
             if (dpi != null) out += shell("wm density $dpi")
+            if (refresh != null) {
+                val hz = String.format(Locale.US, "%.2f", refresh)
+                out += shell("settings put system peak_refresh_rate $hz")
+                out += shell("settings put system min_refresh_rate $hz")
+            }
             out += applySystemProfile(selectedProfile)
             runOnUiThread { setBusy(false); log(out.joinToString("\n") + "\nCấu hình gốc đã được lưu (nếu đọc được)."); Toast.makeText(this, "Đã áp dụng", Toast.LENGTH_SHORT).show() }
         }
@@ -143,6 +162,13 @@ class MainActivity : AppCompatActivity() {
             out += shell("settings put global animator_duration_scale ${safeScale(v[3])}")
             val density = v[4].toIntOrNull() ?: 0
             out += shell(if (density > 0) "wm density $density" else "wm density reset")
+            if (prefs.getBoolean("refresh_saved", false)) {
+                val peak = prefs.getString("refresh_peak", "null") ?: "null"
+                val min = prefs.getString("refresh_min", "null") ?: "null"
+                out += restoreSettingValue("system", "peak_refresh_rate", peak)
+                out += restoreSettingValue("system", "min_refresh_rate", min)
+                prefs.edit().remove("refresh_saved").remove("refresh_peak").remove("refresh_min").apply()
+            }
             out += restoreSystemProfile()
             runOnUiThread { setBusy(false); log("Đã khôi phục cấu hình gốc:\n" + out.joinToString("\n")) }
         }
@@ -207,6 +233,23 @@ class MainActivity : AppCompatActivity() {
         return output
     }
 
+    private fun restoreSettingValue(namespace: String, key: String, value: String): String {
+        return if (value.isNotBlank() && value != "null" && value.matches(Regex("[0-9.]+"))) shell("settings put $namespace $key $value")
+        else shell("settings delete $namespace $key")
+    }
+
+    private fun runDiagnostics() {
+        if (!ready()) return
+        setBusy(true)
+        worker.execute {
+            val thermal = raw("dumpsys thermalservice | head -n 28")
+            val battery = raw("dumpsys battery | grep -E 'level:|temperature:|status:|health:'")
+            val result = "=== THERMAL SERVICE ===\\n" + (thermal.out.ifBlank { thermal.err.ifBlank { "Không đọc được thermalservice." } }) +
+                "\\n\\n=== BATTERY ===\\n" + (battery.out.ifBlank { battery.err.ifBlank { "Không đọc được battery dump." } })
+            runOnUiThread { setBusy(false); log(result) }
+        }
+    }
+
     private fun safeScale(s: String) = String.format(Locale.US, "%.1f", (s.toFloatOrNull() ?: 1f).coerceIn(0f, 10f))
 
     private fun generateModule() {
@@ -216,14 +259,20 @@ class MainActivity : AppCompatActivity() {
         val d = if (dText.isEmpty()) null else dText.toIntOrNull()
         if (dText.isNotEmpty() && (d == null || d !in 240..640)) { log("DPI chỉ nhận 240–640."); return }
         val dpiCmd = if (d == null) "# Keep current density" else "wm density $d"
+        val refreshText = b.etRefreshRate.text.toString().trim()
+        val refresh = if (refreshText.isEmpty()) null else refreshText.toFloatOrNull()
+        val supported = windowManager.defaultDisplay.supportedModes.map { it.refreshRate }
+        if (refreshText.isNotEmpty() && (refresh == null || supported.none { kotlin.math.abs(it - refresh) < 0.6f })) { log("Tần số quét không được hỗ trợ."); return }
+        val refreshCmd = if (refresh == null) "# Keep current refresh rate" else "settings put system peak_refresh_rate $refresh\\nsettings put system min_refresh_rate $refresh"
         val script = """#!/system/bin/sh
-# TriDung TouchBoost 3.0 - non-root safe system settings
+# TriDung TouchBoost 4.1 - reversible Android system settings
 settings put system pointer_speed $p
 settings put global window_animation_scale $a
 settings put global transition_animation_scale $a
 settings put global animator_duration_scale $a
 $dpiCmd
-echo "TouchBoost 3.0 applied"
+$refreshCmd
+echo "TouchBoost 4.1 applied"
 """.trimIndent() + "\n"
         try {
             val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
