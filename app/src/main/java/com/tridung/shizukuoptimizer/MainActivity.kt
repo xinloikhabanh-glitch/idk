@@ -244,8 +244,8 @@ class MainActivity : AppCompatActivity() {
         worker.execute {
             val thermal = raw("dumpsys thermalservice | head -n 28")
             val battery = raw("dumpsys battery | grep -E 'level:|temperature:|status:|health:'")
-            val result = "=== THERMAL SERVICE ===\\n" + (thermal.out.ifBlank { thermal.err.ifBlank { "Không đọc được thermalservice." } }) +
-                "\\n\\n=== BATTERY ===\\n" + (battery.out.ifBlank { battery.err.ifBlank { "Không đọc được battery dump." } })
+            val result = "=== THERMAL SERVICE ===\n" + (thermal.out.ifBlank { thermal.err.ifBlank { "Không đọc được thermalservice." } }) +
+                "\n\n=== BATTERY ===\n" + (battery.out.ifBlank { battery.err.ifBlank { "Không đọc được battery dump." } })
             runOnUiThread { setBusy(false); log(result) }
         }
     }
@@ -263,7 +263,7 @@ class MainActivity : AppCompatActivity() {
         val refresh = if (refreshText.isEmpty()) null else refreshText.toFloatOrNull()
         val supported = windowManager.defaultDisplay.supportedModes.map { it.refreshRate }
         if (refreshText.isNotEmpty() && (refresh == null || supported.none { kotlin.math.abs(it - refresh) < 0.6f })) { log("Tần số quét không được hỗ trợ."); return }
-        val refreshCmd = if (refresh == null) "# Keep current refresh rate" else "settings put system peak_refresh_rate $refresh\\nsettings put system min_refresh_rate $refresh"
+        val refreshCmd = if (refresh == null) "# Keep current refresh rate" else "settings put system peak_refresh_rate $refresh\nsettings put system min_refresh_rate $refresh"
         val script = """#!/system/bin/sh
 # TriDung TouchBoost 4.1 - reversible Android system settings
 settings put system pointer_speed $p
@@ -276,10 +276,10 @@ echo "TouchBoost 4.1 applied"
 """.trimIndent() + "\n"
         try {
             val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
-            val file = File(dir, "TriDung_TouchBoost_v3.sh")
+            val file = File(dir, "TriDung_TouchBoost_v4.sh")
             file.writeText(script)
             b.tvBreventPath.text = file.absolutePath
-            log("Đã xuất script Brevent. Chỉ thay đổi pointer/animation/DPI, không can thiệp dữ liệu game.")
+            log("Đã xuất script Brevent 4.1: pointer, animation, DPI và tần số quét (nếu đã chọn).")
         } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
     }
 
