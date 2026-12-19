@@ -1,0 +1,1 @@
+Build TouchBoost 4.1: refresh-rate selector with device-supported validation, thermal/battery diagnostics, backup and restore, Brevent script update.
