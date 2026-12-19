@@ -169,6 +169,7 @@ class MainActivity : AppCompatActivity() {
             else -> emptyMap()
         }
         val output = mutableListOf<String>()
+        if (profile != "gaming") output += restoreSystemProfile()
         for ((key, target) in targets) {
             val namespace = target.first
             val value = target.second
