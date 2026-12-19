@@ -301,7 +301,7 @@ save_backup() {
 }
 
 restore_value() {
-  NS="${'$'}1"; KEY="$2"; VALUE="$3"
+  NS="${'$'}1"; KEY="${'$'}2"; VALUE="${'$'}3"
   if [ "${'$'}VALUE" = "null" ] || [ -z "${'$'}VALUE" ]; then
     settings delete "${'$'}NS" "${'$'}KEY"
   else
