@@ -242,11 +242,27 @@ class MainActivity : AppCompatActivity() {
         if (!ready()) return
         setBusy(true)
         worker.execute {
-            val thermal = raw("dumpsys thermalservice | head -n 28")
-            val battery = raw("dumpsys battery | grep -E 'level:|temperature:|status:|health:'")
-            val result = "=== THERMAL SERVICE ===\n" + (thermal.out.ifBlank { thermal.err.ifBlank { "Không đọc được thermalservice." } }) +
-                "\n\n=== BATTERY ===\n" + (battery.out.ifBlank { battery.err.ifBlank { "Không đọc được battery dump." } })
-            runOnUiThread { setBusy(false); log(result) }
+            val commands = linkedMapOf(
+                "DEVICE / ANDROID" to "getprop ro.product.manufacturer; getprop ro.product.model; getprop ro.build.version.release; getprop ro.build.version.sdk",
+                "CPU SNAPSHOT" to "dumpsys cpuinfo | head -n 12",
+                "MEMORY SNAPSHOT" to "dumpsys meminfo | head -n 18",
+                "THERMAL STATUS" to "dumpsys thermalservice | head -n 30",
+                "BATTERY STATUS" to "dumpsys battery | grep -E 'level:|temperature:|status:|health:|voltage:'",
+                "DISPLAY MODE" to "dumpsys display | grep -E 'mRefreshRate|refreshRate|DisplayMode' | head -n 16",
+                "CURRENT TUNING" to "settings get system pointer_speed; settings get global window_animation_scale; settings get global transition_animation_scale; settings get global animator_duration_scale; settings get system peak_refresh_rate; wm density"
+            )
+            val report = StringBuilder("TRIDUNG TOUCHBOOST 4.2 - SYSTEM AUDIT\\n")
+            for ((title, command) in commands) {
+                val result = raw(command)
+                report.append("\\n=== ").append(title).append(" ===\\n")
+                report.append(result.out.ifBlank { result.err.ifBlank { "Không có dữ liệu / thiết bị chặn lệnh." } })
+                report.append('\\n')
+            }
+            runOnUiThread {
+                setBusy(false)
+                log(report.toString())
+                refreshInfo()
+            }
         }
     }
 
@@ -262,24 +278,77 @@ class MainActivity : AppCompatActivity() {
         val refreshText = b.etRefreshRate.text.toString().trim()
         val refresh = if (refreshText.isEmpty()) null else refreshText.toFloatOrNull()
         val supported = windowManager.defaultDisplay.supportedModes.map { it.refreshRate }
-        if (refreshText.isNotEmpty() && (refresh == null || supported.none { kotlin.math.abs(it - refresh) < 0.6f })) { log("Tần số quét không được hỗ trợ."); return }
-        val refreshCmd = if (refresh == null) "# Keep current refresh rate" else "settings put system peak_refresh_rate $refresh\nsettings put system min_refresh_rate $refresh"
+        if (refreshText.isNotEmpty() && (refresh == null || supported.none { kotlin.math.abs(it - refresh) < 0.6f })) {
+            log("Tần số quét không được hỗ trợ."); return
+        }
+        val refreshCmd = if (refresh == null) "# Keep current refresh rate" else "settings put system peak_refresh_rate $refresh\\nsettings put system min_refresh_rate $refresh"
         val script = """#!/system/bin/sh
-# TriDung TouchBoost 4.1 - reversible Android system settings
-settings put system pointer_speed $p
-settings put global window_animation_scale $a
-settings put global transition_animation_scale $a
-settings put global animator_duration_scale $a
-$dpiCmd
-$refreshCmd
-echo "TouchBoost 4.1 applied"
-""".trimIndent() + "\n"
+# TriDung TouchBoost 4.2 - reversible user-selected Android settings
+BACKUP="/sdcard/TriDung_TouchBoost_4_2.backup"
+
+save_backup() {
+  [ -f "$BACKUP" ] && return 0
+  {
+    settings get system pointer_speed
+    settings get global window_animation_scale
+    settings get global transition_animation_scale
+    settings get global animator_duration_scale
+    settings get system peak_refresh_rate
+    settings get system min_refresh_rate
+    wm density | sed -n 's/.*Override density: //p'
+  } > "$BACKUP"
+  echo "Saved original settings to $BACKUP"
+}
+
+restore_value() {
+  NS="$1"; KEY="$2"; VALUE="$3"
+  if [ "$VALUE" = "null" ] || [ -z "$VALUE" ]; then
+    settings delete "$NS" "$KEY"
+  else
+    settings put "$NS" "$KEY" "$VALUE"
+  fi
+}
+
+restore_settings() {
+  if [ ! -f "$BACKUP" ]; then echo "Backup not found: $BACKUP"; exit 1; fi
+  IFS= read -r P < "$BACKUP"
+  W=$(sed -n '2p' "$BACKUP")
+  T=$(sed -n '3p' "$BACKUP")
+  A=$(sed -n '4p' "$BACKUP")
+  R1=$(sed -n '5p' "$BACKUP")
+  R2=$(sed -n '6p' "$BACKUP")
+  D=$(sed -n '7p' "$BACKUP")
+  settings put system pointer_speed "$P"
+  settings put global window_animation_scale "$W"
+  settings put global transition_animation_scale "$T"
+  settings put global animator_duration_scale "$A"
+  restore_value system peak_refresh_rate "$R1"
+  restore_value system min_refresh_rate "$R2"
+  if [ -n "$D" ] && [ "$D" != "0" ]; then wm density "$D"; else wm density reset; fi
+  echo "Original settings restored."
+}
+
+case "$1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $refreshCmd
+    echo "TouchBoost 4.2 applied. Run with 'restore' to revert."
+    ;;
+  *) echo "Usage: sh TriDung_TouchBoost_v4_2.sh [apply|restore]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
         try {
             val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
-            val file = File(dir, "TriDung_TouchBoost_v4.sh")
+            val file = File(dir, "TriDung_TouchBoost_v4_2.sh")
             file.writeText(script)
             b.tvBreventPath.text = file.absolutePath
-            log("Đã xuất script Brevent 4.1: pointer, animation, DPI và tần số quét (nếu đã chọn).")
+            log("Đã xuất script 4.2 có backup lần đầu và lệnh restore. Chạy mặc định để apply; thêm 'restore' để khôi phục.")
         } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
     }
 
