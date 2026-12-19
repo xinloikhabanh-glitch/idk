@@ -1,0 +1,1 @@
+TouchBoost 4.1 build trigger. Features: refresh rate validation, thermal diagnostics, reversible settings backup, updated Brevent export.
