@@ -22,6 +22,8 @@ class MainActivity : AppCompatActivity() {
     private val worker = Executors.newSingleThreadExecutor()
     private val permissionCode = 1001
     private val prefs by lazy { getSharedPreferences("original_settings", MODE_PRIVATE) }
+    private val profilePrefs by lazy { getSharedPreferences("system_profile_backup_v4", MODE_PRIVATE) }
+    private var selectedProfile = "balanced"
     private var busy = false
 
     private val permissionListener = Shizuku.OnRequestPermissionResultListener { code, result ->
@@ -56,9 +58,9 @@ class MainActivity : AppCompatActivity() {
             else Shizuku.requestPermission(permissionCode)
         }
         b.btnRefreshInfo.setOnClickListener { refreshInfo() }
-        b.btnGaming.setOnClickListener { b.seekPointerSpeed.progress = 7; b.seekAnimScale.progress = 0; b.etDpi.setText(""); log("Gaming: giảm hiệu ứng chuyển cảnh; không làm tăng FPS/GPU.") }
-        b.btnBalanced.setOnClickListener { b.seekPointerSpeed.progress = 7; b.seekAnimScale.progress = 10; b.etDpi.setText(""); log("Balanced: animation 1.0x.") }
-        b.btnBattery.setOnClickListener { b.seekPointerSpeed.progress = 7; b.seekAnimScale.progress = 5; b.etDpi.setText(""); log("Battery: animation 0.5x; không ép xung hay giới hạn CPU.") }
+        b.btnGaming.setOnClickListener { selectedProfile = "gaming"; b.seekPointerSpeed.progress = 7; b.seekAnimScale.progress = 5; b.etDpi.setText(""); log("Gaming: animation 0.5x; sẽ tắt banner nổi, gợi ý xoay và thẻ nhạc chờ khi bấm Áp dụng.") }
+        b.btnBalanced.setOnClickListener { selectedProfile = "balanced"; b.seekPointerSpeed.progress = 7; b.seekAnimScale.progress = 5; b.etDpi.setText(""); log("Balanced: animation 0.5x; không thay đổi thông báo hay kết nối.") }
+        b.btnBattery.setOnClickListener { selectedProfile = "battery"; b.seekPointerSpeed.progress = 7; b.seekAnimScale.progress = 5; b.etDpi.setText(""); log("Battery: animation 0.5x; giữ nguyên kết nối, thông báo và giới hạn CPU.") }
         b.btnApply.setOnClickListener { applySettings() }
         b.btnRestore.setOnClickListener { restoreSettings() }
         b.btnGenerateBrevent.setOnClickListener { generateModule() }
@@ -111,6 +113,7 @@ class MainActivity : AppCompatActivity() {
             out += shell("settings put global transition_animation_scale $anim")
             out += shell("settings put global animator_duration_scale $anim")
             if (dpi != null) out += shell("wm density $dpi")
+            out += applySystemProfile(selectedProfile)
             runOnUiThread { setBusy(false); log(out.joinToString("\n") + "\nCấu hình gốc đã được lưu (nếu đọc được)."); Toast.makeText(this, "Đã áp dụng", Toast.LENGTH_SHORT).show() }
         }
     }
@@ -140,8 +143,67 @@ class MainActivity : AppCompatActivity() {
             out += shell("settings put global animator_duration_scale ${safeScale(v[3])}")
             val density = v[4].toIntOrNull() ?: 0
             out += shell(if (density > 0) "wm density $density" else "wm density reset")
+            out += restoreSystemProfile()
             runOnUiThread { setBusy(false); log("Đã khôi phục cấu hình gốc:\n" + out.joinToString("\n")) }
         }
+    }
+
+
+    // Reversible Android settings subset inspired by publicly documented features.
+    // VOID ADB source is closed and is not copied or redistributed here.
+    private data class SettingSpec(val namespace: String, val key: String)
+
+    private val profileSettings = listOf(
+        SettingSpec("global", "heads_up_notifications_enabled"),
+        SettingSpec("global", "qs_media_resumption"),
+        SettingSpec("secure", "show_rotation_suggestions")
+    )
+
+    private fun applySystemProfile(profile: String): List<String> {
+        val targets = when (profile) {
+            "gaming" -> mapOf(
+                "heads_up_notifications_enabled" to ("global" to "0"),
+                "qs_media_resumption" to ("global" to "0"),
+                "show_rotation_suggestions" to ("secure" to "0")
+            )
+            else -> emptyMap()
+        }
+        val output = mutableListOf<String>()
+        for ((key, target) in targets) {
+            val namespace = target.first
+            val value = target.second
+            val backupKey = "backup_${namespace}_${key}"
+            if (!profilePrefs.getBoolean("saved_${backupKey}", false)) {
+                val current = raw("settings get ${namespace} ${key}").out.trim()
+                profilePrefs.edit()
+                    .putBoolean("has_${backupKey}", current.isNotEmpty() && current != "null")
+                    .putString(backupKey, current)
+                    .putBoolean("saved_${backupKey}", true)
+                    .apply()
+            }
+            output += shell("settings put ${namespace} ${key} ${value}")
+        }
+        if (profile == "balanced" || profile == "battery") {
+            output += "[${profile}] Không áp dụng cờ hệ thống bổ sung; giữ nguyên tùy chọn cá nhân."
+        }
+        return output
+    }
+
+    private fun restoreSystemProfile(): List<String> {
+        val output = mutableListOf<String>()
+        for (spec in profileSettings) {
+            val backupKey = "backup_${spec.namespace}_${spec.key}"
+            if (!profilePrefs.getBoolean("saved_${backupKey}", false)) continue
+            val hadValue = profilePrefs.getBoolean("has_${backupKey}", false)
+            val original = profilePrefs.getString(backupKey, "") ?: ""
+            output += if (hadValue && Regex("[A-Za-z0-9._-]+").matches(original)) {
+                shell("settings put ${spec.namespace} ${spec.key} ${original}")
+            } else {
+                shell("settings delete ${spec.namespace} ${spec.key}")
+            }
+        }
+        profilePrefs.edit().clear().apply()
+        return output
     }
 
     private fun safeScale(s: String) = String.format(Locale.US, "%.1f", (s.toFloatOrNull() ?: 1f).coerceIn(0f, 10f))
