@@ -15,6 +15,7 @@
    <Button android:id="@+id/btnBalanced" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Balanced"/>
    <Button android:id="@+id/btnBattery" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Battery"/>
   </LinearLayout>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="#172235" android:padding="10dp" android:text="UNIFIED ENGINE 4.0: Kết hợp bảng thiết bị TouchBoost, profile chơi game lấy cảm hứng từ VOID ADB và nhóm tinh chỉnh Android công khai từ BrotX. Profile Gaming chỉ tắt một số banner/thẻ hệ thống; không sửa file game, không ép xung CPU/GPU." android:textColor="#C9D1D9" android:textSize="12sp"/>
   <TextView android:id="@+id/tvPointerLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Pointer speed (chuột ngoài): 0" android:textColor="#C9D1D9"/>
   <SeekBar android:id="@+id/seekPointerSpeed" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="14" android:progress="7"/>
   <TextView android:id="@+id/tvAnimLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Animation scale: 1.0x" android:textColor="#C9D1D9"/>
