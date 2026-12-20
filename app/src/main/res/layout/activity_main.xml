@@ -32,6 +32,36 @@
   <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="BREVENT MODULE" android:textColor="#79C0FF" android:textStyle="bold"/>
   <Button android:id="@+id/btnGenerateBrevent" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Xuất module Brevent (.sh)"/>
   <TextView android:id="@+id/tvBreventPath" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chưa tạo module." android:textColor="#8B949E" android:textSize="12sp"/>
+
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="TOUCH LAB · KIỂM TRA CẢM ỨNG" android:textColor="#79C0FF" android:textStyle="bold"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Vuốt, chạm và thử nhiều ngón trong vùng bên dưới. Kết hợp chọn mức refresh rate màn hình được hỗ trợ ở phần tinh chỉnh để kiểm tra cảm giác hiển thị. Không có lệnh Android phổ quát để ép touch sampling rate." android:textColor="#E3B341" android:textSize="12sp"/>
+  <FrameLayout android:id="@+id/touchSurface" android:layout_width="match_parent" android:layout_height="190dp" android:layout_marginTop="8dp" android:background="#18263A">
+   <TextView android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="CHẠM / VUỐT / ĐA ĐIỂM" android:textColor="#79C0FF" android:textSize="18sp" android:textStyle="bold"/>
+  </FrameLayout>
+  <TextView android:id="@+id/tvTouchResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="#131A26" android:padding="12dp" android:text="Chưa có dữ liệu cảm ứng." android:textColor="#C9D1D9" android:textSize="13sp"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="1 · GAME LAUNCHER HUB" android:textColor="#79C0FF" android:textStyle="bold"/>
+  <Button android:id="@+id/btnRefreshGames" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Quét ứng dụng có thể khởi chạy"/>
+  <TextView android:id="@+id/tvGameLibrary" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:padding="12dp" android:text="Đang quét..." android:textColor="#C9D1D9" android:textSize="12sp"/>
+  <EditText android:id="@+id/etLaunchPackage" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Package name để mở ứng dụng" android:inputType="text" android:padding="12dp" android:textColor="#F0F6FC" android:textColorHint="#6E7681"/>
+  <Button android:id="@+id/btnLaunchGame" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Khởi chạy ứng dụng / đo thời gian gửi lệnh"/>
+  <TextView android:id="@+id/tvLaunchResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:text="Chưa đo." android:textColor="#C9D1D9"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="2 · LIVE GAMING HUD" android:textColor="#79C0FF" android:textStyle="bold"/>
+  <Button android:id="@+id/btnHudToggle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bắt đầu theo dõi trực tiếp"/>
+  <TextView android:id="@+id/tvHud" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:padding="12dp" android:text="HUD chưa chạy." android:textColor="#7EE787"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="3 · ADB VISUAL BUILDER" android:textColor="#79C0FF" android:textStyle="bold"/>
+  <Spinner android:id="@+id/spAdbCommand" android:layout_width="match_parent" android:layout_height="wrap_content" android:entries="@array/adb_command_options"/>
+  <Button android:id="@+id/btnBuildAdb" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tạo và sao chép lệnh"/>
+  <TextView android:id="@+id/tvAdbCommand" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:padding="10dp" android:text="Chưa tạo lệnh." android:textColor="#C9D1D9" android:textIsSelectable="true"/>
+  <Button android:id="@+id/btnRunAdbReadOnly" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chạy chẩn đoán (Shizuku, chỉ đọc)"/>
+  <TextView android:id="@+id/tvAdbResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:padding="10dp" android:text="Kết quả sẽ hiện ở đây." android:textColor="#C9D1D9"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="4 · PLUGIN CENTER (.tdp)" android:textColor="#79C0FF" android:textStyle="bold"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chỉ đọc manifest JSON, không nạp hoặc thực thi mã plugin." android:textColor="#E3B341" android:textSize="12sp"/>
+  <Button android:id="@+id/btnPluginTemplate" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tạo gói .tdp mẫu"/>
+  <Button android:id="@+id/btnPluginScan" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Quét gói plugin"/>
+  <TextView android:id="@+id/tvPluginList" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:padding="12dp" android:text="Đang quét..." android:textColor="#C9D1D9"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="5 · LAUNCH SPEED LAB" android:textColor="#79C0FF" android:textStyle="bold"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Đo thời gian Android nhận yêu cầu startActivity. Để đo thời gian tải hoàn chỉnh cần tích hợp SDK hoặc cơ chế đo trong chính ứng dụng đích." android:textColor="#C9D1D9" android:textSize="12sp"/>
+
   <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="NHẬT KÝ" android:textColor="#79C0FF" android:textStyle="bold"/>
   <TextView android:id="@+id/tvLog" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="#131A26" android:padding="12dp" android:text="TouchBoost 4.2 sẵn sàng." android:textColor="#7EE787" android:textSize="13sp"/>
  </LinearLayout>
