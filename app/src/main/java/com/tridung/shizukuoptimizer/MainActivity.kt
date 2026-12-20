@@ -14,6 +14,12 @@ import android.os.Bundle
 import android.os.StatFs
 import android.os.PowerManager
 import android.widget.SeekBar
+import android.view.View
+import android.view.ViewGroup
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.view.MotionEvent
+import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.tridung.shizukuoptimizer.databinding.ActivityMainBinding
@@ -59,6 +65,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
+        applyLiquidGlassStyle()
         Shizuku.addRequestPermissionResultListener(permissionListener)
         Shizuku.addBinderReceivedListenerSticky(binderReceived)
         Shizuku.addBinderDeadListener(binderDead)
@@ -102,6 +109,76 @@ class MainActivity : AppCompatActivity() {
         refreshInfo()
         refreshGameLibrary()
         scanPluginPacks()
+    }
+
+
+    private fun glassDrawable(fill: Int, stroke: Int, radius: Float = 22f): GradientDrawable {
+        return GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(fill, Color.argb(22, 255, 255, 255), fill)
+        ).apply {
+            cornerRadius = radius * resources.displayMetrics.density
+            setStroke((1f * resources.displayMetrics.density).toInt().coerceAtLeast(1), stroke)
+        }
+    }
+
+    private fun applyLiquidGlassStyle() {
+        val density = resources.displayMetrics.density
+        b.root.setBackground(GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Color.rgb(8, 15, 29), Color.rgb(20, 31, 53), Color.rgb(9, 18, 34))
+        ))
+        b.root.alpha = 0f
+        b.root.translationY = 18f * density
+        b.root.animate().alpha(1f).translationY(0f).setDuration(520L)
+            .setInterpolator(DecelerateInterpolator()).start()
+
+        fun styleTree(view: View) {
+            when (view) {
+                is android.widget.Button -> {
+                    val primary = view.id == b.btnApply.id
+                    view.background = glassDrawable(
+                        if (primary) Color.rgb(34, 104, 176) else Color.argb(105, 145, 177, 220),
+                        if (primary) Color.rgb(142, 207, 255) else Color.argb(105, 220, 238, 255),
+                        18f
+                    )
+                    view.setTextColor(Color.WHITE)
+                    view.elevation = 3f * density
+                    view.minHeight = (48f * density).toInt()
+                    view.setOnTouchListener { v, event ->
+                        when (event.actionMasked) {
+                            MotionEvent.ACTION_DOWN -> v.animate().scaleX(0.975f).scaleY(0.975f)
+                                .setDuration(90L).setInterpolator(DecelerateInterpolator()).start()
+                            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> v.animate().scaleX(1f).scaleY(1f)
+                                .setDuration(190L).setInterpolator(android.view.animation.OvershootInterpolator(1.15f)).start()
+                        }
+                        false
+                    }
+                }
+                is android.widget.TextView -> {
+                    if (view.background != null && view !is android.widget.Button && view !is android.widget.EditText) {
+                        view.background = glassDrawable(
+                            Color.argb(54, 190, 220, 255),
+                            Color.argb(55, 220, 240, 255),
+                            16f
+                        )
+                    }
+                }
+                is android.widget.EditText -> {
+                    view.background = glassDrawable(
+                        Color.argb(72, 185, 215, 255),
+                        Color.argb(95, 220, 240, 255),
+                        14f
+                    )
+                    view.setPadding((14 * density).toInt(), view.paddingTop, (14 * density).toInt(), view.paddingBottom)
+                }
+            }
+            if (view is ViewGroup) {
+                for (i in 0 until view.childCount) styleTree(view.getChildAt(i))
+            }
+        }
+        styleTree(b.root)
+        b.btnApply.text = "✦  Áp dụng thiết lập"
     }
 
     private fun refreshInfo() {
