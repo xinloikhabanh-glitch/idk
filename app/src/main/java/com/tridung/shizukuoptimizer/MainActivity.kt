@@ -40,6 +40,10 @@ class MainActivity : AppCompatActivity() {
     private var touchMaxPointers = 0
     private var touchStartTime = 0L
     private var touchLastEventTime = 0L
+    private val touchIntervals = mutableListOf<Long>()
+    private val touchStepSizes = mutableListOf<Float>()
+    private var touchLastX = 0f
+    private var touchLastY = 0f
     private val hudTick = object : Runnable { override fun run() { if (!hudRunning || isFinishing) return; updateHud(); hudHandler.postDelayed(this, 2000L) } }
 
     private val permissionListener = Shizuku.OnRequestPermissionResultListener { code, result ->
@@ -502,11 +506,22 @@ class MainActivity : AppCompatActivity() {
         val now = event.eventTime
         if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
             touchStartTime = now; touchEvents = 0; touchMoves = 0; touchMaxPointers = 1
+            touchLastEventTime = now
+            touchIntervals.clear(); touchStepSizes.clear()
+            touchLastX = event.x; touchLastY = event.y
         }
         touchEvents++
         touchMaxPointers = maxOf(touchMaxPointers, event.pointerCount)
-        if (event.actionMasked == android.view.MotionEvent.ACTION_MOVE) touchMoves++
-        val interval = if (touchLastEventTime > 0L) (now - touchLastEventTime).coerceAtLeast(0L) else 0L
+        if (event.actionMasked == android.view.MotionEvent.ACTION_MOVE) {
+            touchMoves++
+            val interval = (now - touchLastEventTime).coerceAtLeast(0L)
+            if (interval in 1L..100L) touchIntervals.add(interval)
+            val dx = event.x - touchLastX
+            val dy = event.y - touchLastY
+            val step = kotlin.math.sqrt(dx * dx + dy * dy)
+            if (step.isFinite()) touchStepSizes.add(step)
+            touchLastX = event.x; touchLastY = event.y
+        }
         touchLastEventTime = now
         val duration = if (touchStartTime > 0L) (now - touchStartTime).coerceAtLeast(0L) else 0L
         val action = when (event.actionMasked) {
@@ -518,7 +533,25 @@ class MainActivity : AppCompatActivity() {
             android.view.MotionEvent.ACTION_POINTER_UP -> "POINTER UP"
             else -> "OTHER"
         }
-        b.tvTouchResult.text = "Sự kiện: $action\nTổng event: $touchEvents · MOVE: $touchMoves\nSố ngón tối đa: $touchMaxPointers\nKhoảng cách event gần nhất: $interval ms\nThời lượng: $duration ms\nTọa độ: ${event.x.toInt()}, ${event.y.toInt()}\n\nĐây là phép thử event trong app, không phải phép đo độ trễ phần cứng."
+        val avgInterval = if (touchIntervals.isNotEmpty()) touchIntervals.average() else 0.0
+        val intervalSd = if (touchIntervals.size > 1) kotlin.math.sqrt(touchIntervals.map { (it - avgInterval) * (it - avgInterval) }.average()) else 0.0
+        val avgStep = if (touchStepSizes.isNotEmpty()) touchStepSizes.average() else 0.0
+        val stepSd = if (touchStepSizes.size > 1) kotlin.math.sqrt(touchStepSizes.map { (it - avgStep) * (it - avgStep) }.average()) else 0.0
+        val assessment = when {
+            touchIntervals.size < 8 || touchStepSizes.size < 8 -> "Chưa đủ mẫu · vuốt liên tục 3–5 giây"
+            intervalSd > 5.0 -> "Nhịp event dao động trong bài test"
+            else -> "Nhịp event tương đối đều trong bài test"
+        }
+        b.tvTouchResult.text =
+            "Sự kiện: $action\nTổng event: $touchEvents · MOVE: $touchMoves · Số ngón tối đa: $touchMaxPointers" +
+            "\nThời lượng: $duration ms · Tọa độ: \${event.x.toInt()}, \${event.y.toInt()}" +
+            "\n\nTOUCH STABILITY CHECK" +
+            "\nKhoảng event MOVE TB: \${String.format(Locale.US, "%.1f", avgInterval)} ms" +
+            "\nĐộ dao động khoảng event (SD): \${String.format(Locale.US, "%.1f", intervalSd)} ms" +
+            "\nBước di chuyển TB: \${String.format(Locale.US, "%.1f", avgStep)} px" +
+            "\nĐộ dao động bước di chuyển (SD): \${String.format(Locale.US, "%.1f", stepSd)} px" +
+            "\nĐánh giá: $assessment" +
+            "\n\nChỉ là thống kê event/đường vuốt trong app; không đo độ trễ phần cứng hoặc khả năng bám đầu trong Free Fire."
     }
 
     private fun safeScale(s: String) = String.format(Locale.US, "%.1f", (s.toFloatOrNull() ?: 1f).coerceIn(0f, 10f))
