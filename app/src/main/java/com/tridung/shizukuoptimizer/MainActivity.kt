@@ -343,7 +343,7 @@ class MainActivity : AppCompatActivity() {
             val start = android.os.SystemClock.elapsedRealtimeNanos()
             startActivity(launch)
             val elapsed = (android.os.SystemClock.elapsedRealtimeNanos() - start) / 1_000_000.0
-            b.tvLaunchResult.text = String.format(Locale.US, "Đã gửi yêu cầu mở $s\nThời gian gọi startActivity: %.2f ms\nKhông phải thời gian tải app hoàn tất.", pkg, elapsed)
+            b.tvLaunchResult.text = String.format(Locale.US, "Đã gửi yêu cầu mở %s\nThời gian gọi startActivity: %.2f ms\nKhông phải thời gian tải app hoàn tất.", pkg, elapsed)
         } catch (e: Exception) { b.tvLaunchResult.text = "Không mở được: ${e.message}" }
     }
 
