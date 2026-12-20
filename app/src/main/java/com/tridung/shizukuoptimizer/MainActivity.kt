@@ -544,12 +544,12 @@ class MainActivity : AppCompatActivity() {
         }
         b.tvTouchResult.text =
             "Sự kiện: $action\nTổng event: $touchEvents · MOVE: $touchMoves · Số ngón tối đa: $touchMaxPointers" +
-            "\nThời lượng: $duration ms · Tọa độ: \${event.x.toInt()}, \${event.y.toInt()}" +
+            "\nThời lượng: $duration ms · Tọa độ: ${event.x.toInt()}, ${event.y.toInt()}" +
             "\n\nTOUCH STABILITY CHECK" +
-            "\nKhoảng event MOVE TB: \${String.format(Locale.US, "%.1f", avgInterval)} ms" +
-            "\nĐộ dao động khoảng event (SD): \${String.format(Locale.US, "%.1f", intervalSd)} ms" +
-            "\nBước di chuyển TB: \${String.format(Locale.US, "%.1f", avgStep)} px" +
-            "\nĐộ dao động bước di chuyển (SD): \${String.format(Locale.US, "%.1f", stepSd)} px" +
+            "\nKhoảng event MOVE TB: ${String.format(Locale.US, "%.1f", avgInterval)} ms" +
+            "\nĐộ dao động khoảng event (SD): ${String.format(Locale.US, "%.1f", intervalSd)} ms" +
+            "\nBước di chuyển TB: ${String.format(Locale.US, "%.1f", avgStep)} px" +
+            "\nĐộ dao động bước di chuyển (SD): ${String.format(Locale.US, "%.1f", stepSd)} px" +
             "\nĐánh giá: $assessment" +
             "\n\nChỉ là thống kê event/đường vuốt trong app; không đo độ trễ phần cứng hoặc khả năng bám đầu trong Free Fire."
     }
