@@ -3,7 +3,7 @@
  android:layout_width="match_parent" android:layout_height="match_parent"
  android:background="#0B0F17" android:padding="16dp">
  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="TRIDUNG TOUCHBOOST 4.2" android:textColor="#58A6FF" android:textSize="22sp" android:textStyle="bold"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="TRIDUNG TOUCHBOOST 5.0" android:textColor="#58A6FF" android:textSize="22sp" android:textStyle="bold"/>
   <TextView android:id="@+id/tvShizukuStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="#172235" android:padding="14dp" android:text="Shizuku: đang kiểm tra" android:textColor="#F0F6FC" android:textStyle="bold"/>
   <Button android:id="@+id/btnRequestShizuku" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cấp quyền Shizuku"/>
   <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="THÔNG TIN THIẾT BỊ" android:textColor="#79C0FF" android:textStyle="bold"/>
