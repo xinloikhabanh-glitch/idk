@@ -5,7 +5,7 @@
     </queries>
     <application
         android:allowBackup="true"
-        android:label="TriDung TouchBoost 5.0"
+        android:label="TriDung TouchBoost 10.0"
         android:theme="@style/Theme.Material3.Dark.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
