@@ -10,8 +10,8 @@ android {
         applicationId = "com.tridung.shizukuoptimizer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "5.0"
+        versionCode = 8
+        versionName = "10.0"
     }
     buildFeatures { viewBinding = true }
     compileOptions {
