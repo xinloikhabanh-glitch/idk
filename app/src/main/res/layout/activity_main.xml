@@ -34,7 +34,7 @@
   <TextView android:id="@+id/tvBreventPath" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chưa tạo module." android:textColor="#8B949E" android:textSize="12sp"/>
 
   <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="TOUCH LAB · KIỂM TRA CẢM ỨNG" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Vuốt, chạm và thử nhiều ngón trong vùng bên dưới. Kết hợp chọn mức refresh rate màn hình được hỗ trợ ở phần tinh chỉnh để kiểm tra cảm giác hiển thị. Không có lệnh Android phổ quát để ép touch sampling rate." android:textColor="#E3B341" android:textSize="12sp"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Vuốt liên tục 3–5 giây để kiểm tra độ đều của event và bước di chuyển. Chạy thử vài lần trong cùng điều kiện. Đây là chẩn đoán trong app, không đo độ trễ phần cứng; ADB không có lệnh chung để tăng touch sampling hoặc sửa aim trong game." android:textColor="#E3B341" android:textSize="12sp"/>
   <FrameLayout android:id="@+id/touchSurface" android:layout_width="match_parent" android:layout_height="190dp" android:layout_marginTop="8dp" android:background="#18263A">
    <TextView android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="CHẠM / VUỐT / ĐA ĐIỂM" android:textColor="#79C0FF" android:textSize="18sp" android:textStyle="bold"/>
   </FrameLayout>
