@@ -1,6 +1,12 @@
 package com.tridung.shizukuoptimizer
 
 import android.app.ActivityManager
+import android.content.Intent
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.os.Handler
+import android.os.Looper
+import org.json.JSONObject
 import android.content.pm.PackageManager
 import android.os.BatteryManager
 import android.os.Build
@@ -25,6 +31,14 @@ class MainActivity : AppCompatActivity() {
     private val profilePrefs by lazy { getSharedPreferences("system_profile_backup_v4", MODE_PRIVATE) }
     private var selectedProfile = "balanced"
     private var busy = false
+    private val hudHandler = Handler(Looper.getMainLooper())
+    private var hudRunning = false
+    private var touchEvents = 0
+    private var touchMoves = 0
+    private var touchMaxPointers = 0
+    private var touchStartTime = 0L
+    private var touchLastEventTime = 0L
+    private val hudTick = object : Runnable { override fun run() { if (!hudRunning || isFinishing) return; updateHud(); hudHandler.postDelayed(this, 2000L) } }
 
     private val permissionListener = Shizuku.OnRequestPermissionResultListener { code, result ->
         if (code == permissionCode) runOnUiThread {
@@ -65,10 +79,20 @@ class MainActivity : AppCompatActivity() {
         b.btnRestore.setOnClickListener { restoreSettings() }
         b.btnGenerateBrevent.setOnClickListener { generateModule() }
         b.btnDiagnostics.setOnClickListener { runDiagnostics() }
+        b.btnRefreshGames.setOnClickListener { refreshGameLibrary() }
+        b.btnLaunchGame.setOnClickListener { launchSelectedApp() }
+        b.btnHudToggle.setOnClickListener { toggleHud() }
+        b.btnBuildAdb.setOnClickListener { buildAdbCommand() }
+        b.btnRunAdbReadOnly.setOnClickListener { runReadOnlyAdbCommand() }
+        b.btnPluginScan.setOnClickListener { scanPluginPacks() }
+        b.btnPluginTemplate.setOnClickListener { createPluginTemplate() }
+        b.touchSurface.setOnTouchListener { _, event -> recordTouchEvent(event); true }
         val rates = windowManager.defaultDisplay.supportedModes.map { String.format(Locale.US, "%.0f", it.refreshRate) }.distinct().joinToString(" / ")
         b.tvRefreshSupported.text = "Tần số quét máy hỗ trợ: $rates Hz"
         updateStatus()
         refreshInfo()
+        refreshGameLibrary()
+        scanPluginPacks()
     }
 
     private fun refreshInfo() {
@@ -266,6 +290,136 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
+    private fun toggleHud() {
+        hudRunning = !hudRunning
+        if (hudRunning) {
+            b.btnHudToggle.text = "Dừng theo dõi trực tiếp"
+            updateHud()
+            hudHandler.postDelayed(hudTick, 2000L)
+        } else {
+            hudHandler.removeCallbacks(hudTick)
+            b.btnHudToggle.text = "Bắt đầu theo dõi trực tiếp"
+            b.tvHud.text = "Đã dừng theo dõi."
+        }
+    }
+
+    private fun updateHud() {
+        try {
+            val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+            val mi = ActivityManager.MemoryInfo()
+            am.getMemoryInfo(mi)
+            val battery = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val temp = battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
+            val hz = windowManager.defaultDisplay.refreshRate
+            b.tvHud.text = "RAM trống: ${mi.availMem / 1048576} MB / ${mi.totalMem / 1048576} MB\n" +
+                "Pin: ${if (level >= 0) "$level%" else "N/A"} · Nhiệt độ pin: ${if (temp >= 0) String.format(Locale.US, "%.1f°C", temp / 10f) else "N/A"}\n" +
+                "Màn hình: ${String.format(Locale.US, "%.0f", hz)} Hz\nCập nhật mỗi 2 giây · Không phải FPS game."
+        } catch (e: Exception) { b.tvHud.text = "Không đọc được HUD: ${e.message}" }
+    }
+
+    private fun refreshGameLibrary() {
+        try {
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val rows = packageManager.queryIntentActivities(intent, 0)
+                .distinctBy { it.activityInfo.packageName }
+                .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+                .map { info ->
+                    val app = packageManager.getApplicationInfo(info.activityInfo.packageName, 0)
+                    val kind = if (Build.VERSION.SDK_INT >= 26 && app.category == android.content.pm.ApplicationInfo.CATEGORY_GAME) "GAME" else "APP"
+                    "${info.loadLabel(packageManager)} [$kind]\n${info.activityInfo.packageName}"
+                }
+            b.tvGameLibrary.text = if (rows.isEmpty()) "Không tìm thấy ứng dụng launcher." else rows.joinToString("\n\n")
+        } catch (e: Exception) { b.tvGameLibrary.text = "Lỗi đọc thư viện: ${e.message}" }
+    }
+
+    private fun launchSelectedApp() {
+        val pkg = b.etLaunchPackage.text.toString().trim()
+        if (pkg.isEmpty()) { log("Nhập package name để khởi chạy."); return }
+        try {
+            val launch = packageManager.getLaunchIntentForPackage(pkg)
+            if (launch == null) { b.tvLaunchResult.text = "Không tìm thấy app: $pkg"; return }
+            val start = android.os.SystemClock.elapsedRealtimeNanos()
+            startActivity(launch)
+            val elapsed = (android.os.SystemClock.elapsedRealtimeNanos() - start) / 1_000_000.0
+            b.tvLaunchResult.text = String.format(Locale.US, "Đã gửi yêu cầu mở $s\nThời gian gọi startActivity: %.2f ms\nKhông phải thời gian tải app hoàn tất.", pkg, elapsed)
+        } catch (e: Exception) { b.tvLaunchResult.text = "Không mở được: ${e.message}" }
+    }
+
+    private fun buildAdbCommand() {
+        val command = when (b.spAdbCommand.selectedItem?.toString()) {
+            "Thông tin Android" -> "getprop ro.build.version.release; getprop ro.build.version.sdk"
+            "Thông tin màn hình" -> "dumpsys display | grep -E 'mRefreshRate|refreshRate|DisplayMode' | head -n 12"
+            "Trạng thái cảm ứng" -> "dumpsys input | head -n 50"
+            "Trạng thái nhiệt" -> "dumpsys thermalservice | head -n 30"
+            else -> "getprop ro.product.model"
+        }
+        b.tvAdbCommand.text = command
+        (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("ADB command", command))
+        Toast.makeText(this, "Đã tạo và sao chép lệnh chỉ đọc", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun runReadOnlyAdbCommand() {
+        if (!ready()) return
+        val command = b.tvAdbCommand.text.toString().trim()
+        val allowed = setOf("getprop ro.product.model", "getprop ro.build.version.release; getprop ro.build.version.sdk",
+            "dumpsys display | grep -E 'mRefreshRate|refreshRate|DisplayMode' | head -n 12",
+            "dumpsys input | head -n 50", "dumpsys thermalservice | head -n 30")
+        if (command !in allowed) { b.tvAdbResult.text = "Chỉ chạy được lệnh chẩn đoán có sẵn."; return }
+        setBusy(true)
+        worker.execute {
+            val r = raw(command)
+            runOnUiThread { setBusy(false); b.tvAdbResult.text = if (r.code == 0) r.out.ifBlank { "(Không có dữ liệu)" } else r.err.ifBlank { "Lệnh không được hỗ trợ." } }
+        }
+    }
+
+    private fun scanPluginPacks() {
+        val dir = File(getExternalFilesDir(null), "plugins").apply { mkdirs() }
+        val packs = dir.listFiles { file -> file.isFile && file.extension.equals("tdp", true) } ?: emptyArray()
+        val rows = packs.map { file ->
+            try {
+                val json = JSONObject(file.readText())
+                "${json.optString("name", file.name)} · ${json.optString("version", "unknown")}\n${json.optString("description", "Không có mô tả")}"
+            } catch (_: Exception) { "${file.name} · Manifest không hợp lệ" }
+        }
+        b.tvPluginList.text = if (rows.isEmpty()) "Chưa có gói .tdp. Trung tâm chỉ đọc metadata, không thực thi mã." else rows.joinToString("\n\n")
+    }
+
+    private fun createPluginTemplate() {
+        try {
+            val dir = File(getExternalFilesDir(null), "plugins").apply { mkdirs() }
+            val file = File(dir, "sample_plugin.tdp")
+            if (!file.exists()) file.writeText(JSONObject().put("name", "TriDung Sample Pack").put("version", "1.0")
+                .put("description", "Metadata mẫu; không thực thi mã.").put("author", "TriDung").toString(2))
+            scanPluginPacks()
+            log("Đã tạo manifest plugin mẫu: ${file.absolutePath}")
+        } catch (e: Exception) { log("Lỗi tạo plugin: ${e.message}") }
+    }
+
+    private fun recordTouchEvent(event: android.view.MotionEvent) {
+        val now = event.eventTime
+        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            touchStartTime = now; touchEvents = 0; touchMoves = 0; touchMaxPointers = 1
+        }
+        touchEvents++
+        touchMaxPointers = maxOf(touchMaxPointers, event.pointerCount)
+        if (event.actionMasked == android.view.MotionEvent.ACTION_MOVE) touchMoves++
+        val interval = if (touchLastEventTime > 0L) (now - touchLastEventTime).coerceAtLeast(0L) else 0L
+        touchLastEventTime = now
+        val duration = if (touchStartTime > 0L) (now - touchStartTime).coerceAtLeast(0L) else 0L
+        val action = when (event.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> "DOWN"
+            android.view.MotionEvent.ACTION_MOVE -> "MOVE"
+            android.view.MotionEvent.ACTION_UP -> "UP"
+            android.view.MotionEvent.ACTION_CANCEL -> "CANCEL"
+            android.view.MotionEvent.ACTION_POINTER_DOWN -> "POINTER DOWN"
+            android.view.MotionEvent.ACTION_POINTER_UP -> "POINTER UP"
+            else -> "OTHER"
+        }
+        b.tvTouchResult.text = "Sự kiện: $action\nTổng event: $touchEvents · MOVE: $touchMoves\nSố ngón tối đa: $touchMaxPointers\nKhoảng cách event gần nhất: $interval ms\nThời lượng: $duration ms\nTọa độ: ${event.x.toInt()}, ${event.y.toInt()}\n\nĐây là phép thử event trong app, không phải phép đo độ trễ phần cứng."
+    }
+
     private fun safeScale(s: String) = String.format(Locale.US, "%.1f", (s.toFloatOrNull() ?: 1f).coerceIn(0f, 10f))
 
     private fun generateModule() {
@@ -390,6 +544,8 @@ esac
     private fun log(s: String) { b.tvLog.text = s }
 
     override fun onDestroy() {
+        hudRunning = false
+        hudHandler.removeCallbacks(hudTick)
         Shizuku.removeRequestPermissionResultListener(permissionListener)
         Shizuku.removeBinderReceivedListener(binderReceived)
         Shizuku.removeBinderDeadListener(binderDead)
