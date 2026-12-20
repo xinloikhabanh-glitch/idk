@@ -280,7 +280,7 @@ class MainActivity : AppCompatActivity() {
                 val result = raw(command)
                 report.append("\\n=== ").append(title).append(" ===\\n")
                 report.append(result.out.ifBlank { result.err.ifBlank { "Không có dữ liệu / thiết bị chặn lệnh." } })
-                report.append('\\n')
+                report.append('\n')
             }
             runOnUiThread {
                 setBusy(false)
