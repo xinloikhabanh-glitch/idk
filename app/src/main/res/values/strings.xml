@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="adb_command_options">
+        <item>Thông tin model</item>
+        <item>Thông tin Android</item>
+        <item>Thông tin màn hình</item>
+        <item>Trạng thái cảm ứng</item>
+        <item>Trạng thái nhiệt</item>
+    </string-array>
+</resources>
