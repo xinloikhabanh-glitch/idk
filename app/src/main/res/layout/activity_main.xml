@@ -1,78 +1,266 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
- android:layout_width="match_parent" android:layout_height="match_parent"
- android:background="#0B0F17" android:padding="16dp">
- <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="TRIDUNG TOUCHBOOST 10.0" android:textColor="#58A6FF" android:textSize="22sp" android:textStyle="bold"/>
-  <TextView android:id="@+id/tvShizukuStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="#172235" android:padding="14dp" android:text="Shizuku: đang kiểm tra" android:textColor="#F0F6FC" android:textStyle="bold"/>
-  <Button android:id="@+id/btnRequestShizuku" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cấp quyền Shizuku"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="THÔNG TIN THIẾT BỊ" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <TextView android:id="@+id/tvDeviceInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="#131A26" android:padding="14dp" android:text="Đang đọc..." android:textColor="#C9D1D9" android:textSize="14sp"/>
-  <Button android:id="@+id/btnRefreshInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Làm mới thông tin"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="HỒ SƠ TỐI ƯU" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-   <Button android:id="@+id/btnGaming" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Gaming"/>
-   <Button android:id="@+id/btnBalanced" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Balanced"/>
-   <Button android:id="@+id/btnBattery" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Battery"/>
-  </LinearLayout>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="#172235" android:padding="10dp" android:text="UNIFIED ENGINE 10.0: Kết hợp bảng thiết bị TouchBoost, profile chơi game lấy cảm hứng từ VOID ADB và nhóm tinh chỉnh Android công khai từ BrotX. Profile Gaming chỉ tắt một số banner/thẻ hệ thống; không sửa file game, không ép xung CPU/GPU." android:textColor="#C9D1D9" android:textSize="12sp"/>
-  <TextView android:id="@+id/tvPointerLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Pointer speed (chuột ngoài): 0" android:textColor="#C9D1D9"/>
-  <SeekBar android:id="@+id/seekPointerSpeed" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="14" android:progress="7"/>
-  <TextView android:id="@+id/tvAnimLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Animation scale: 1.0x" android:textColor="#C9D1D9"/>
-  <SeekBar android:id="@+id/seekAnimScale" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="10" android:progress="10"/>
-  <TextView android:id="@+id/tvRefreshSupported" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Tần số quét máy hỗ trợ: đang đọc..." android:textColor="#79C0FF"/>
-  <EditText android:id="@+id/etRefreshRate" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:hint="Hz, ví dụ 60 / 90 / 120 (để trống giữ nguyên)" android:inputType="numberDecimal" android:padding="12dp" android:textColor="#F0F6FC" android:textColorHint="#6E7681"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Chỉ chấp nhận mức tần số mà màn hình báo cáo; OEM có thể tự giới hạn." android:textColor="#E3B341" android:textSize="12sp"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="DPI tùy chỉnh (để trống = giữ nguyên; 240–640)" android:textColor="#C9D1D9"/>
-  <EditText android:id="@+id/etDpi" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:hint="Ví dụ: 420" android:inputType="number" android:padding="12dp" android:textColor="#F0F6FC" android:textColorHint="#6E7681"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Lưu ý: Pointer speed chỉ ảnh hưởng chuột ngoài. Animation/DPI không tăng FPS hay sức mạnh GPU." android:textColor="#E3B341" android:textSize="12sp"/>
-  <Button android:id="@+id/btnApply" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Áp dụng thiết lập (Shizuku)"/>
-  <Button android:id="@+id/btnRestore" android:layout_width="match_parent" android:layout_height="wrap_content" android:backgroundTint="#303846" android:text="Khôi phục cấu hình gốc đã lưu"/>
-  <Button android:id="@+id/btnDiagnostics" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Chẩn đoán nhiệt độ / pin (Shizuku)"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="BREVENT MODULE" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <Button android:id="@+id/btnGenerateBrevent" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Xuất module Brevent (.sh)"/>
-  <TextView android:id="@+id/tvBreventPath" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chưa tạo module." android:textColor="#8B949E" android:textSize="12sp"/>
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:padding="16dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="TOUCH LAB · KIỂM TRA CẢM ỨNG" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Vuốt liên tục 3–5 giây để kiểm tra độ đều của event và bước di chuyển. Chạy thử vài lần trong cùng điều kiện. Đây là chẩn đoán trong app, không đo độ trễ phần cứng; ADB không có lệnh chung để tăng touch sampling hoặc sửa aim trong game." android:textColor="#E3B341" android:textSize="12sp"/>
-  <FrameLayout android:id="@+id/touchSurface" android:layout_width="match_parent" android:layout_height="190dp" android:layout_marginTop="8dp" android:background="#18263A">
-   <TextView android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="CHẠM / VUỐT / ĐA ĐIỂM" android:textColor="#79C0FF" android:textSize="18sp" android:textStyle="bold"/>
-  </FrameLayout>
-  <TextView android:id="@+id/tvTouchResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="#131A26" android:padding="12dp" android:text="Chưa có dữ liệu cảm ứng." android:textColor="#C9D1D9" android:textSize="13sp"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="1 · GAME LAUNCHER HUB" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <Button android:id="@+id/btnRefreshGames" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Quét ứng dụng có thể khởi chạy"/>
-  <TextView android:id="@+id/tvGameLibrary" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:padding="12dp" android:text="Đang quét..." android:textColor="#C9D1D9" android:textSize="12sp"/>
-  <EditText android:id="@+id/etLaunchPackage" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Package name để mở ứng dụng" android:inputType="text" android:padding="12dp" android:textColor="#F0F6FC" android:textColorHint="#6E7681"/>
-  <Button android:id="@+id/btnLaunchGame" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Khởi chạy ứng dụng / đo thời gian gửi lệnh"/>
-  <TextView android:id="@+id/tvLaunchResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:text="Chưa đo." android:textColor="#C9D1D9"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="2 · LIVE GAMING HUD" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <Button android:id="@+id/btnHudToggle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bắt đầu theo dõi trực tiếp"/>
-  <TextView android:id="@+id/tvHud" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:padding="12dp" android:text="HUD chưa chạy." android:textColor="#7EE787"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="3 · ADB VISUAL BUILDER" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <Spinner android:id="@+id/spAdbCommand" android:layout_width="match_parent" android:layout_height="wrap_content" android:entries="@array/adb_command_options"/>
-  <Button android:id="@+id/btnBuildAdb" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tạo và sao chép lệnh"/>
-  <TextView android:id="@+id/tvAdbCommand" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:padding="10dp" android:text="Chưa tạo lệnh." android:textColor="#C9D1D9" android:textIsSelectable="true"/>
-  <Button android:id="@+id/btnRunAdbReadOnly" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chạy chẩn đoán (Shizuku, chỉ đọc)"/>
-  <TextView android:id="@+id/tvAdbResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:padding="10dp" android:text="Kết quả sẽ hiện ở đây." android:textColor="#C9D1D9"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="4 · PLUGIN CENTER (.tdp)" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chỉ đọc manifest JSON, không nạp hoặc thực thi mã plugin." android:textColor="#E3B341" android:textSize="12sp"/>
-  <Button android:id="@+id/btnPluginTemplate" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tạo gói .tdp mẫu"/>
-  <Button android:id="@+id/btnPluginScan" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Quét gói plugin"/>
-  <TextView android:id="@+id/tvPluginList" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:padding="12dp" android:text="Đang quét..." android:textColor="#C9D1D9"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="5 · LAUNCH SPEED LAB" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Đo thời gian Android nhận yêu cầu startActivity. Để đo thời gian tải hoàn chỉnh cần tích hợp SDK hoặc cơ chế đo trong chính ứng dụng đích." android:textColor="#C9D1D9" android:textSize="12sp"/>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="TRIDUNG TOUCHBOOST 10.0"
+            android:textColor="#79C0FF"
+            android:textSize="23sp"
+            android:textStyle="bold" />
 
+        <TextView
+            android:id="@+id/tvShizukuStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="#172235"
+            android:padding="14dp"
+            android:text="Shizuku: đang kiểm tra"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
 
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="6 · GAME PROFILE VAULT" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Lưu hồ sơ Balanced / Gaming / Battery theo package game. Hồ sơ không tự chạy nền; bạn chủ động nạp và áp dụng." android:textColor="#C9D1D9" android:textSize="12sp"/>
-  <Button android:id="@+id/btnSaveGameProfile" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Lưu hồ sơ cho package đang nhập"/>
-  <Button android:id="@+id/btnLoadGameProfile" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nạp hồ sơ đã lưu"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="7 · DEVICE HEALTH &amp; REPORT" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Phân tích RAM, dung lượng, pin và trạng thái nhiệt do Android cung cấp. Điểm tình trạng chỉ mang tính tham khảo." android:textColor="#C9D1D9" android:textSize="12sp"/>
-  <Button android:id="@+id/btnHealthReport" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Phân tích và xuất báo cáo thiết bị"/>
-  <TextView android:id="@+id/tvHealthReport" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#131A26" android:padding="12dp" android:text="Chưa có báo cáo." android:textColor="#C9D1D9" android:textSize="12sp"/>
+        <Button
+            android:id="@+id/btnRequestShizuku"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Kết nối / cấp quyền Shizuku" />
 
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="NHẬT KÝ" android:textColor="#79C0FF" android:textStyle="bold"/>
-  <TextView android:id="@+id/tvLog" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="#131A26" android:padding="12dp" android:text="TouchBoost 4.2 sẵn sàng." android:textColor="#7EE787" android:textSize="13sp"/>
- </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="THÔNG TIN THIẾT BỊ"
+            android:textColor="#79C0FF"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDeviceInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#131A26"
+            android:padding="14dp"
+            android:text="Đang đọc thông tin..."
+            android:textColor="#E6EDF3"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnRefreshInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Làm mới thông tin" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="HỒ SƠ TỐI ƯU"
+            android:textColor="#79C0FF"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnGaming"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Gaming" />
+
+            <Button
+                android:id="@+id/btnBalanced"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Balanced" />
+
+            <Button
+                android:id="@+id/btnBattery"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Battery" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Tùy chỉnh hệ thống có thể khôi phục. Pointer speed chỉ áp dụng cho chuột ngoài, không làm tăng độ nhạy cảm ứng ngón tay."
+            android:textColor="#E3B341"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvPointerLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Pointer speed (chuột ngoài): 0"
+            android:textColor="#E6EDF3" />
+
+        <SeekBar
+            android:id="@+id/seekPointerSpeed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="14"
+            android:progress="7" />
+
+        <TextView
+            android:id="@+id/tvAnimLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Animation scale: 1.0x"
+            android:textColor="#E6EDF3" />
+
+        <SeekBar
+            android:id="@+id/seekAnimScale"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="10"
+            android:progress="10" />
+
+        <TextView
+            android:id="@+id/tvRefreshSupported"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Tần số quét máy hỗ trợ: đang đọc..."
+            android:textColor="#79C0FF" />
+
+        <EditText
+            android:id="@+id/etRefreshRate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Hz (để trống = giữ nguyên)"
+            android:inputType="numberDecimal"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#9AA4B2" />
+
+        <EditText
+            android:id="@+id/etDpi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="DPI 240–640 (để trống = giữ nguyên)"
+            android:inputType="number"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#9AA4B2" />
+
+        <Button
+            android:id="@+id/btnApply"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Áp dụng thiết lập" />
+
+        <Button
+            android:id="@+id/btnRestore"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Khôi phục cấu hình gốc" />
+
+        <Button
+            android:id="@+id/btnDiagnostics"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Chẩn đoán thiết bị" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="TOUCH LAB · KIỂM TRA CẢM ỨNG"
+            android:textColor="#79C0FF"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Vuốt liên tục 3–5 giây để xem độ ổn định của sự kiện cảm ứng trong ứng dụng. Đây không phải phép đo độ trễ phần cứng và không can thiệp vào thao tác ngắm trong game."
+            android:textColor="#E3B341"
+            android:textSize="12sp" />
+
+        <FrameLayout
+            android:id="@+id/touchSurface"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="8dp"
+            android:background="#18263A">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="CHẠM / VUỐT / ĐA ĐIỂM"
+                android:textColor="#79C0FF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvTouchResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#131A26"
+            android:padding="12dp"
+            android:text="Chưa có dữ liệu cảm ứng."
+            android:textColor="#E6EDF3"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="BREVENT MODULE"
+            android:textColor="#79C0FF"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnGenerateBrevent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Xuất script Brevent (.sh)" />
+
+        <TextView
+            android:id="@+id/tvBreventPath"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Chưa tạo script."
+            android:textColor="#9AA4B2"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="NHẬT KÝ HOẠT ĐỘNG"
+            android:textColor="#79C0FF"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvLog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="#131A26"
+            android:padding="12dp"
+            android:text="TouchBoost sẵn sàng."
+            android:textColor="#7EE787"
+            android:textSize="13sp" />
+    </LinearLayout>
 </ScrollView>
