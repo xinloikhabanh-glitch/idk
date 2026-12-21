@@ -36,11 +36,8 @@ class MainActivity : AppCompatActivity() {
     private val permissionCode = 1001
     private val prefs by lazy { getSharedPreferences("original_settings", MODE_PRIVATE) }
     private val profilePrefs by lazy { getSharedPreferences("system_profile_backup_v4", MODE_PRIVATE) }
-    private val gameProfilePrefs by lazy { getSharedPreferences("game_profiles_v10", MODE_PRIVATE) }
     private var selectedProfile = "balanced"
     private var busy = false
-    private val hudHandler = Handler(Looper.getMainLooper())
-    private var hudRunning = false
     private var touchEvents = 0
     private var touchMoves = 0
     private var touchMaxPointers = 0
@@ -92,23 +89,11 @@ class MainActivity : AppCompatActivity() {
         b.btnRestore.setOnClickListener { restoreSettings() }
         b.btnGenerateBrevent.setOnClickListener { generateModule() }
         b.btnDiagnostics.setOnClickListener { runDiagnostics() }
-        b.btnRefreshGames.setOnClickListener { refreshGameLibrary() }
-        b.btnLaunchGame.setOnClickListener { launchSelectedApp() }
-        b.btnHudToggle.setOnClickListener { toggleHud() }
-        b.btnBuildAdb.setOnClickListener { buildAdbCommand() }
-        b.btnRunAdbReadOnly.setOnClickListener { runReadOnlyAdbCommand() }
-        b.btnPluginScan.setOnClickListener { scanPluginPacks() }
-        b.btnPluginTemplate.setOnClickListener { createPluginTemplate() }
-        b.btnHealthReport.setOnClickListener { generateHealthReport() }
-        b.btnSaveGameProfile.setOnClickListener { saveGameProfile() }
-        b.btnLoadGameProfile.setOnClickListener { loadGameProfile() }
         b.touchSurface.setOnTouchListener { _, event -> recordTouchEvent(event); true }
         val rates = windowManager.defaultDisplay.supportedModes.map { String.format(Locale.US, "%.0f", it.refreshRate) }.distinct().joinToString(" / ")
         b.tvRefreshSupported.text = "Tần số quét máy hỗ trợ: $rates Hz"
         updateStatus()
         refreshInfo()
-        refreshGameLibrary()
-        scanPluginPacks()
     }
 
 
@@ -377,208 +362,6 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-    private fun toggleHud() {
-        hudRunning = !hudRunning
-        if (hudRunning) {
-            b.btnHudToggle.text = "Dừng theo dõi trực tiếp"
-            updateHud()
-            hudHandler.postDelayed(hudTick, 2000L)
-        } else {
-            hudHandler.removeCallbacks(hudTick)
-            b.btnHudToggle.text = "Bắt đầu theo dõi trực tiếp"
-            b.tvHud.text = "Đã dừng theo dõi."
-        }
-    }
-
-    private fun updateHud() {
-        try {
-            val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
-            val mi = ActivityManager.MemoryInfo()
-            am.getMemoryInfo(mi)
-            val battery = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-            val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val temp = battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
-            val hz = windowManager.defaultDisplay.refreshRate
-            b.tvHud.text = "RAM trống: ${mi.availMem / 1048576} MB / ${mi.totalMem / 1048576} MB\n" +
-                "Pin: ${if (level >= 0) "$level%" else "N/A"} · Nhiệt độ pin: ${if (temp >= 0) String.format(Locale.US, "%.1f°C", temp / 10f) else "N/A"}\n" +
-                "Màn hình: ${String.format(Locale.US, "%.0f", hz)} Hz\nCập nhật mỗi 2 giây · Không phải FPS game."
-        } catch (e: Exception) { b.tvHud.text = "Không đọc được HUD: ${e.message}" }
-    }
-
-    private fun refreshGameLibrary() {
-        try {
-            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            val rows = packageManager.queryIntentActivities(intent, 0)
-                .distinctBy { it.activityInfo.packageName }
-                .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
-                .map { info ->
-                    val app = packageManager.getApplicationInfo(info.activityInfo.packageName, 0)
-                    val kind = if (Build.VERSION.SDK_INT >= 26 && app.category == android.content.pm.ApplicationInfo.CATEGORY_GAME) "GAME" else "APP"
-                    "${info.loadLabel(packageManager)} [$kind]\n${info.activityInfo.packageName}"
-                }
-            b.tvGameLibrary.text = if (rows.isEmpty()) "Không tìm thấy ứng dụng launcher." else rows.joinToString("\n\n")
-        } catch (e: Exception) { b.tvGameLibrary.text = "Lỗi đọc thư viện: ${e.message}" }
-    }
-
-    private fun launchSelectedApp() {
-        val pkg = b.etLaunchPackage.text.toString().trim()
-        if (pkg.isEmpty()) { log("Nhập package name để khởi chạy."); return }
-        try {
-            val launch = packageManager.getLaunchIntentForPackage(pkg)
-            if (launch == null) { b.tvLaunchResult.text = "Không tìm thấy app: $pkg"; return }
-            val start = android.os.SystemClock.elapsedRealtimeNanos()
-            startActivity(launch)
-            val elapsed = (android.os.SystemClock.elapsedRealtimeNanos() - start) / 1_000_000.0
-            b.tvLaunchResult.text = String.format(Locale.US, "Đã gửi yêu cầu mở %s\nThời gian gọi startActivity: %.2f ms\nKhông phải thời gian tải app hoàn tất.", pkg, elapsed)
-        } catch (e: Exception) { b.tvLaunchResult.text = "Không mở được: ${e.message}" }
-    }
-
-    private fun buildAdbCommand() {
-        val command = when (b.spAdbCommand.selectedItem?.toString()) {
-            "Thông tin Android" -> "getprop ro.build.version.release; getprop ro.build.version.sdk"
-            "Thông tin màn hình" -> "dumpsys display | grep -E 'mRefreshRate|refreshRate|DisplayMode' | head -n 12"
-            "Trạng thái cảm ứng" -> "dumpsys input | head -n 50"
-            "Trạng thái nhiệt" -> "dumpsys thermalservice | head -n 30"
-            else -> "getprop ro.product.model"
-        }
-        b.tvAdbCommand.text = command
-        (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("ADB command", command))
-        Toast.makeText(this, "Đã tạo và sao chép lệnh chỉ đọc", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun runReadOnlyAdbCommand() {
-        if (!ready()) return
-        val command = b.tvAdbCommand.text.toString().trim()
-        val allowed = setOf("getprop ro.product.model", "getprop ro.build.version.release; getprop ro.build.version.sdk",
-            "dumpsys display | grep -E 'mRefreshRate|refreshRate|DisplayMode' | head -n 12",
-            "dumpsys input | head -n 50", "dumpsys thermalservice | head -n 30")
-        if (command !in allowed) { b.tvAdbResult.text = "Chỉ chạy được lệnh chẩn đoán có sẵn."; return }
-        setBusy(true)
-        worker.execute {
-            val r = raw(command)
-            runOnUiThread { setBusy(false); b.tvAdbResult.text = if (r.code == 0) r.out.ifBlank { "(Không có dữ liệu)" } else r.err.ifBlank { "Lệnh không được hỗ trợ." } }
-        }
-    }
-
-    private fun scanPluginPacks() {
-        val dir = File(getExternalFilesDir(null), "plugins").apply { mkdirs() }
-        val packs = dir.listFiles { file -> file.isFile && file.extension.equals("tdp", true) } ?: emptyArray()
-        val rows = packs.map { file ->
-            try {
-                val json = JSONObject(file.readText())
-                "${json.optString("name", file.name)} · ${json.optString("version", "unknown")}\n${json.optString("description", "Không có mô tả")}"
-            } catch (_: Exception) { "${file.name} · Manifest không hợp lệ" }
-        }
-        b.tvPluginList.text = if (rows.isEmpty()) "Chưa có gói .tdp. Trung tâm chỉ đọc metadata, không thực thi mã." else rows.joinToString("\n\n")
-    }
-
-    private fun createPluginTemplate() {
-        try {
-            val dir = File(getExternalFilesDir(null), "plugins").apply { mkdirs() }
-            val file = File(dir, "sample_plugin.tdp")
-            if (!file.exists()) file.writeText(JSONObject().put("name", "TriDung Sample Pack").put("version", "1.0")
-                .put("description", "Metadata mẫu; không thực thi mã.").put("author", "TriDung").toString(2))
-            scanPluginPacks()
-            log("Đã tạo manifest plugin mẫu: ${file.absolutePath}")
-        } catch (e: Exception) { log("Lỗi tạo plugin: ${e.message}") }
-    }
-
-
-    private fun saveGameProfile() {
-        val pkg = b.etLaunchPackage.text.toString().trim()
-        if (!Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+").matches(pkg)) {
-            log("Package name không hợp lệ. Hãy nhập package name của game trước.")
-            return
-        }
-        gameProfilePrefs.edit().putString("profile_" + pkg, selectedProfile).apply()
-        log("Đã lưu hồ sơ " + selectedProfile.uppercase(Locale.US) + " cho " + pkg + ". Hồ sơ lưu trong app; chưa tự động áp dụng khi game mở.")
-    }
-
-    private fun loadGameProfile() {
-        val pkg = b.etLaunchPackage.text.toString().trim()
-        if (!Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+").matches(pkg)) {
-            log("Package name không hợp lệ.")
-            return
-        }
-        val saved = gameProfilePrefs.getString("profile_" + pkg, null)
-        if (saved == null) {
-            log("Chưa có hồ sơ riêng cho " + pkg + ".")
-            return
-        }
-        selectedProfile = saved
-        log("Đã nạp hồ sơ " + saved.uppercase(Locale.US) + " cho " + pkg + ". Nhấn Áp dụng thiết lập nếu muốn áp dụng.")
-    }
-
-    private fun generateHealthReport() {
-        try {
-            val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
-            val memory = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
-            val fs = StatFs(filesDir.absolutePath)
-            val freeStorage = fs.availableBytes
-            val totalStorage = fs.totalBytes.coerceAtLeast(1L)
-            val battery = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-            val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val temp = battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
-            val ramPercent = (memory.availMem.toDouble() / memory.totalMem.coerceAtLeast(1L) * 100.0).coerceIn(0.0, 100.0)
-            val storagePercent = (freeStorage.toDouble() / totalStorage * 100.0).coerceIn(0.0, 100.0)
-            val power = getSystemService(POWER_SERVICE) as PowerManager
-            val thermal = if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else -1
-            val thermalLabel = when (thermal) {
-                PowerManager.THERMAL_STATUS_NONE -> "Bình thường"
-                PowerManager.THERMAL_STATUS_LIGHT -> "Nhẹ"
-                PowerManager.THERMAL_STATUS_MODERATE -> "Trung bình"
-                PowerManager.THERMAL_STATUS_SEVERE -> "Cao"
-                PowerManager.THERMAL_STATUS_CRITICAL -> "Rất cao"
-                PowerManager.THERMAL_STATUS_EMERGENCY -> "Khẩn cấp"
-                PowerManager.THERMAL_STATUS_SHUTDOWN -> "Nguy cơ tắt máy"
-                else -> "Không hỗ trợ / không có dữ liệu"
-            }
-            val thermalScore = when (thermal) {
-                PowerManager.THERMAL_STATUS_NONE -> 100
-                PowerManager.THERMAL_STATUS_LIGHT -> 85
-                PowerManager.THERMAL_STATUS_MODERATE -> 65
-                PowerManager.THERMAL_STATUS_SEVERE -> 35
-                PowerManager.THERMAL_STATUS_CRITICAL -> 15
-                PowerManager.THERMAL_STATUS_EMERGENCY -> 5
-                PowerManager.THERMAL_STATUS_SHUTDOWN -> 0
-                else -> 75
-            }
-            val batteryScore = when {
-                level < 0 -> 70
-                level >= 50 -> 100
-                level >= 20 -> 80
-                level >= 10 -> 60
-                else -> 40
-            }
-            val score = (ramPercent * 0.30 + storagePercent * 0.20 + batteryScore * 0.15 + thermalScore * 0.35).toInt().coerceIn(0, 100)
-            val status = when {
-                score >= 85 -> "Tốt"
-                score >= 70 -> "Khá"
-                score >= 50 -> "Cần theo dõi"
-                else -> "Nên kiểm tra thiết bị"
-            }
-            val report = "TRIDUNG TOUCHBOOST 10.0 · DEVICE HEALTH REPORT\n" +
-                "Thiết bị: " + Build.MANUFACTURER + " " + Build.MODEL + "\n" +
-                "Android: " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")\n" +
-                "Điểm tình trạng tham khảo: " + score + "/100 · " + status + "\n" +
-                "RAM khả dụng: " + (memory.availMem / 1048576) + " / " + (memory.totalMem / 1048576) + " MB (" + String.format(Locale.US, "%.1f", ramPercent) + "%)\n" +
-                "Bộ nhớ trống: " + (freeStorage / 1073741824) + " / " + (totalStorage / 1073741824) + " GB (" + String.format(Locale.US, "%.1f", storagePercent) + "%)\n" +
-                "Pin: " + (if (level >= 0) "$level%" else "N/A") + "\n" +
-                "Nhiệt độ pin: " + (if (temp >= 0) String.format(Locale.US, "%.1f°C", temp / 10f) else "N/A") + "\n" +
-                "Trạng thái nhiệt Android: " + thermalLabel + "\n\n" +
-                "Lưu ý: Điểm này là chỉ số tham khảo từ RAM, dung lượng trống, pin và trạng thái nhiệt.\n" +
-                "Không phải benchmark, không đo FPS game và không khẳng định tăng hiệu năng."
-            val dir = File(getExternalFilesDir(null) ?: filesDir, "reports").apply { mkdirs() }
-            val file = File(dir, "TriDung_Health_" + System.currentTimeMillis() + ".txt")
-            file.writeText(report)
-            b.tvHealthReport.text = report + "\n\nĐã lưu báo cáo: " + file.absolutePath
-            log("Đã tạo báo cáo tình trạng thiết bị.")
-        } catch (e: Exception) {
-            b.tvHealthReport.text = "Không tạo được báo cáo: " + e.message
-            log("Health Report lỗi: " + e.message)
-        }
-    }
-
     private fun recordTouchEvent(event: android.view.MotionEvent) {
         val now = event.eventTime
         if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
@@ -755,8 +538,6 @@ esac
     private fun log(s: String) { b.tvLog.text = s }
 
     override fun onDestroy() {
-        hudRunning = false
-        hudHandler.removeCallbacks(hudTick)
         Shizuku.removeRequestPermissionResultListener(permissionListener)
         Shizuku.removeBinderReceivedListener(binderReceived)
         Shizuku.removeBinderDeadListener(binderDead)
