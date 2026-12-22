@@ -543,7 +543,7 @@ restore_settings() {
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
   if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
-  case "${'" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  case "${'$'}S" in [0-9]*x[0-9]*) wm size "${'$'}S" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
 
