@@ -522,7 +522,3380 @@ restore_settings() {
   R1=$(sed -n '5p' "${'$'}BACKUP")
   R2=$(sed -n '6p' "${'$'}BACKUP")
   D=$(sed -n '7p' "${'$'}BACKUP")
-  S=$(sed -n '8p' "${'BACKUP")
+  S=$(sed -n '8p' "${'$'BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" != "0" ]; then wm density "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" != "0" ]; then wm density "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" != "0" ]; then wm density "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" != "0" ]; then wm density "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" != "0" ]; then wm density "${'
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
+  echo "Original settings restored."
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
+        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
+        Result(process.waitFor(), out, err)
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
 BACKUP")
   settings put system pointer_speed "${'$'}P"
   settings put global window_animation_scale "${'$'}W"
