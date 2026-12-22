@@ -150,6 +150,24 @@
             android:textColorHint="#9AA4B2" />
 
         <EditText
+            android:id="@+id/etResolutionWidth"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Chiều rộng màn hình (px) · để trống = giữ nguyên"
+            android:inputType="number"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#9AA4B2" />
+
+        <EditText
+            android:id="@+id/etResolutionHeight"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Chiều cao màn hình (px) · để trống = giữ nguyên"
+            android:inputType="number"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#9AA4B2" />
+
+        <EditText
             android:id="@+id/etDpi"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -170,6 +188,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Khôi phục cấu hình gốc" />
+
+        <Button
+            android:id="@+id/btnCleanCache"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Dọn cache ứng dụng an toàn" />
 
         <Button
             android:id="@+id/btnDiagnostics"
