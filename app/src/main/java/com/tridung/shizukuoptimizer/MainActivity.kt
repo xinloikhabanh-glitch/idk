@@ -47,7 +47,6 @@ class MainActivity : AppCompatActivity() {
     private val touchStepSizes = mutableListOf<Float>()
     private var touchLastX = 0f
     private var touchLastY = 0f
-    private val hudTick = object : Runnable { override fun run() { if (!hudRunning || isFinishing) return; updateHud(); hudHandler.postDelayed(this, 2000L) } }
 
     private val permissionListener = Shizuku.OnRequestPermissionResultListener { code, result ->
         if (code == permissionCode) runOnUiThread {
@@ -89,6 +88,7 @@ class MainActivity : AppCompatActivity() {
         b.btnRestore.setOnClickListener { restoreSettings() }
         b.btnGenerateBrevent.setOnClickListener { generateModule() }
         b.btnDiagnostics.setOnClickListener { runDiagnostics() }
+        b.btnCleanCache.setOnClickListener { confirmCleanCache() }
         b.touchSurface.setOnTouchListener { _, event -> recordTouchEvent(event); true }
         val rates = windowManager.defaultDisplay.supportedModes.map { String.format(Locale.US, "%.0f", it.refreshRate) }.distinct().joinToString(" / ")
         b.tvRefreshSupported.text = "Tần số quét máy hỗ trợ: $rates Hz"
@@ -185,12 +185,51 @@ class MainActivity : AppCompatActivity() {
                 "RAM: $ramFree / $ramTotal MB trống",
                 "Bộ nhớ trong: $storageFree / $storageTotal GB trống",
                 "Pin: ${if (level >= 0) "$level%" else "N/A"}   Nhiệt độ pin: ${if (temp >= 0) String.format(Locale.US, "%.1f°C", temp / 10f) else "N/A"}",
-                "CPU ABI: ${Build.SUPPORTED_ABIS.joinToString()}"
+                "CPU ABI: ${Build.SUPPORTED_ABIS.joinToString()}",
+                "Độ phân giải: ${currentResolution()}",
+                "DPI override: ${currentDensity()}",
+                "Hz hiện tại: ${String.format(Locale.US, "%.0f", windowManager.defaultDisplay.refreshRate)}"
             ).joinToString("\n")
         } catch (e: Exception) { b.tvDeviceInfo.text = "Không đọc được: ${e.message}" }
     }
 
     private fun scale() = String.format(Locale.US, "%.1f", b.seekAnimScale.progress / 10f)
+
+    private fun currentResolution(): String {
+        val output = raw("wm size").out
+        return Regex("Override size: (\\d+x\\d+)").find(output)?.groupValues?.get(1)
+            ?: Regex("Physical size: (\\d+x\\d+)").find(output)?.groupValues?.get(1) ?: "N/A"
+    }
+
+    private fun currentDensity(): String {
+        val output = raw("wm density").out
+        return Regex("Override density: (\\d+)").find(output)?.groupValues?.get(1)
+            ?: Regex("Physical density: (\\d+)").find(output)?.groupValues?.get(1) ?: "N/A"
+    }
+
+    private fun confirmCleanCache() {
+        if (!ready()) return
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Dọn bộ nhớ đệm")
+            .setMessage("Android sẽ tự chọn cache ứng dụng đủ điều kiện để giải phóng dung lượng. Không xóa ảnh, video, tài liệu, dữ liệu đăng nhập hoặc thư mục Download. Ứng dụng có thể tải lại dữ liệu sau khi dọn.")
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Dọn cache") { _, _ -> cleanManagedCache() }
+            .show()
+    }
+
+    private fun cleanManagedCache() {
+        if (!ready()) return
+        setBusy(true)
+        worker.execute {
+            val before = StatFs(android.os.Environment.getDataDirectory().absolutePath).availableBytes
+            val result = raw("pm trim-caches 1G")
+            val after = StatFs(android.os.Environment.getDataDirectory().absolutePath).availableBytes
+            val delta = after - before
+            val change = String.format(Locale.US, "%+.1f MB", delta.toDouble() / (1024.0 * 1024.0))
+            val message = if (result.code == 0) "Android đã xử lý yêu cầu dọn cache. Dung lượng trống thay đổi: $change. Kết quả tùy lượng cache thực tế." else "Không dọn được cache: ${result.err.ifBlank { result.out }}"
+            runOnUiThread { setBusy(false); log(message); refreshInfo() }
+        }
+    }
 
     private fun applySettings() {
         if (!ready()) return
@@ -205,7 +244,14 @@ class MainActivity : AppCompatActivity() {
         val dpiText = b.etDpi.text.toString().trim()
         val dpi = if (dpiText.isEmpty()) null else dpiText.toIntOrNull()
         if (dpiText.isNotEmpty() && (dpi == null || dpi !in 240..640)) { log("DPI chỉ nhận 240–640; để trống để giữ nguyên."); return }
-        setBusy(true)
+        val widthText = b.etResolutionWidth.text.toString().trim()
+        val heightText = b.etResolutionHeight.text.toString().trim()
+        val width = if (widthText.isEmpty()) null else widthText.toIntOrNull()
+        val height = if (heightText.isEmpty()) null else heightText.toIntOrNull()
+        if ((widthText.isEmpty()) != (heightText.isEmpty()) || (widthText.isNotEmpty() &&
+            (width == null || height == null || width !in 320..3000 || height !in 480..6000 || width.toFloat() / height.toFloat() !in 0.35f..1.2f))) {
+            log("Nhập đủ chiều rộng và chiều cao hợp lệ (320–3000 × 480–6000 px)."); return
+        }        setBusy(true)
         worker.execute {
             if (!prefs.getBoolean("saved", false)) {
                 val original = capture()
@@ -221,6 +267,7 @@ class MainActivity : AppCompatActivity() {
             out += shell("settings put global window_animation_scale $anim")
             out += shell("settings put global transition_animation_scale $anim")
             out += shell("settings put global animator_duration_scale $anim")
+            if (width != null && height != null) out += shell("wm size ${width}x${height}")
             if (dpi != null) out += shell("wm density $dpi")
             if (refresh != null) {
                 val hz = String.format(Locale.US, "%.2f", refresh)
@@ -239,7 +286,8 @@ class MainActivity : AppCompatActivity() {
         val t = raw("settings get global transition_animation_scale").out.ifBlank { "1.0" }
         val a = raw("settings get global animator_duration_scale").out.ifBlank { "1.0" }
         val d = Regex("Override density: (\\d+)").find(raw("wm density").out)?.groupValues?.get(1) ?: "0"
-        return listOf(p.toString(), w, t, a, d).joinToString("\n")
+        val size = Regex("Override size: (\\d+x\\d+)").find(raw("wm size").out)?.groupValues?.get(1) ?: "0x0"
+        return listOf(p.toString(), w, t, a, d, size).joinToString("\n")
     }
 
     private fun restoreSettings() {
@@ -257,6 +305,7 @@ class MainActivity : AppCompatActivity() {
             out += shell("settings put global animator_duration_scale ${safeScale(v[3])}")
             val density = v[4].toIntOrNull() ?: 0
             out += shell(if (density > 0) "wm density $density" else "wm density reset")
+            if (v.size >= 6) out += shell(if (v[5].matches(Regex("\\d{3,4}x\\d{3,4}"))) "wm size ${v[5]}" else "wm size reset")
             if (prefs.getBoolean("refresh_saved", false)) {
                 val peak = prefs.getString("refresh_peak", "null") ?: "null"
                 val min = prefs.getString("refresh_min", "null") ?: "null"
