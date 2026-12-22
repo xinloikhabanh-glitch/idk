@@ -522,14 +522,14 @@ restore_settings() {
   R1=$(sed -n '5p' "${'$'}BACKUP")
   R2=$(sed -n '6p' "${'$'}BACKUP")
   D=$(sed -n '7p' "${'$'}BACKUP")
-  S=$(sed -n '8p' "${'$'BACKUP")
+  S=$(sed -n '8p' "${'$'}BACKUP")
   settings put system pointer_speed "${'$'}P"
   settings put global window_animation_scale "${'$'}W"
   settings put global transition_animation_scale "${'$'}T"
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -1018,7 +1018,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -1259,7 +1259,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -1500,7 +1500,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -1819,7 +1819,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -2060,7 +2060,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -2301,7 +2301,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -2620,7 +2620,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -2861,7 +2861,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -3102,7 +3102,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -3421,7 +3421,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -3662,7 +3662,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
@@ -3903,7 +3903,7 @@ BACKUP")
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
   case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
