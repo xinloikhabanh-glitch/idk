@@ -478,10 +478,16 @@ class MainActivity : AppCompatActivity() {
         if (refreshText.isNotEmpty() && (refresh == null || supported.none { kotlin.math.abs(it - refresh) < 0.6f })) {
             log("Tần số quét không được hỗ trợ."); return
         }
-        val refreshCmd = if (refresh == null) "# Keep current refresh rate" else "settings put system peak_refresh_rate $refresh\\nsettings put system min_refresh_rate $refresh"
+        val refreshCmd = if (refresh == null) "# Keep current refresh rate" else "settings put system peak_refresh_rate $refresh\nsettings put system min_refresh_rate $refresh"
+        val widthText = b.etResolutionWidth.text.toString().trim()
+        val heightText = b.etResolutionHeight.text.toString().trim()
+        val width = if (widthText.isEmpty()) null else widthText.toIntOrNull()
+        val height = if (heightText.isEmpty()) null else heightText.toIntOrNull()
+        if ((widthText.isEmpty()) != (heightText.isEmpty()) || (widthText.isNotEmpty() && (width == null || height == null || width !in 320..3000 || height !in 480..6000 || width.toFloat()/height.toFloat() !in 0.35f..1.2f))) { log("Nhập đủ chiều rộng và chiều cao hợp lệ trước khi xuất script."); return }
+        val sizeCmd = if (width == null || height == null) "# Keep current resolution" else "wm size ${width}x${height}"
         val script = """#!/system/bin/sh
-# TriDung TouchBoost 10.0 - reversible user-selected Android settings
-BACKUP="/sdcard/TriDung_TouchBoost_10_0.backup"
+# TriDung System Tools 10.1 - reversible display and UI settings
+BACKUP="/sdcard/TriDung_SystemTools_10_1.backup"
 
 save_backup() {
   [ -f "${'$'}BACKUP" ] && return 0
@@ -493,6 +499,7 @@ save_backup() {
     settings get system peak_refresh_rate
     settings get system min_refresh_rate
     wm density | sed -n 's/.*Override density: //p'
+    wm size | sed -n 's/.*Override size: //p'
   } > "${'$'}BACKUP"
   echo "Saved original settings to ${'$'}BACKUP"
 }
@@ -515,13 +522,16 @@ restore_settings() {
   R1=$(sed -n '5p' "${'$'}BACKUP")
   R2=$(sed -n '6p' "${'$'}BACKUP")
   D=$(sed -n '7p' "${'$'}BACKUP")
+  S=$(sed -n '8p' "${'BACKUP")
+BACKUP")
   settings put system pointer_speed "${'$'}P"
   settings put global window_animation_scale "${'$'}W"
   settings put global transition_animation_scale "${'$'}T"
   settings put global animator_duration_scale "${'$'}A"
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
-  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
+  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
+  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
   echo "Original settings restored."
 }
 
@@ -534,18 +544,22 @@ case "${'$'}1" in
     settings put global transition_animation_scale $a
     settings put global animator_duration_scale $a
     $dpiCmd
+    $sizeCmd
     $refreshCmd
-    echo "TouchBoost 10.0 applied. Run with 'restore' to revert."
+    echo "Settings applied. Use restore to revert."
     ;;
-  *) echo "Usage: sh TriDung_TouchBoost_v10_0.sh [apply|restore]"; exit 2 ;;
+  clean-cache)
+    pm trim-caches 1G
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
 esac
 """.trimIndent() + "\\n"
         try {
             val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
-            val file = File(dir, "TriDung_TouchBoost_v10_0.sh")
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
             file.writeText(script)
             b.tvBreventPath.text = file.absolutePath
-            log("Đã xuất script 10.0 có backup lần đầu và lệnh restore. Chạy mặc định để apply; thêm 'restore' để khôi phục.")
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
         } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
     }
 
