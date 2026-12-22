@@ -270,9 +270,13 @@ class MainActivity : AppCompatActivity() {
                 prefs.edit().putBoolean("saved", true).putString("values", original).apply()
             }
             if (refresh != null && !prefs.getBoolean("refresh_saved", false)) {
-                val peak = raw("settings get system peak_refresh_rate").out.trim()
-                val min = raw("settings get system min_refresh_rate").out.trim()
-                prefs.edit().putString("refresh_peak", peak).putString("refresh_min", min).putBoolean("refresh_saved", true).apply()
+                val peakResult = raw("settings get system peak_refresh_rate")
+                val minResult = raw("settings get system min_refresh_rate")
+                if (peakResult.code != 0 || minResult.code != 0) {
+                    runOnUiThread { setBusy(false); log("Không đọc được Hz gốc. Đã hủy áp dụng để tránh mất khả năng khôi phục.") }
+                    return@execute
+                }
+                prefs.edit().putString("refresh_peak", peakResult.out.trim()).putString("refresh_min", minResult.out.trim()).putBoolean("refresh_saved", true).apply()
             }
             val out = mutableListOf<String>()
             out += shell("settings put system pointer_speed $pointer")
@@ -293,12 +297,21 @@ class MainActivity : AppCompatActivity() {
 
     // Save the exact current values as a compact, newline-separated snapshot.
     private fun capture(): String? {
-        val p = raw("settings get system pointer_speed").out.toIntOrNull() ?: return null
-        val w = raw("settings get global window_animation_scale").out.ifBlank { "1.0" }
-        val t = raw("settings get global transition_animation_scale").out.ifBlank { "1.0" }
-        val a = raw("settings get global animator_duration_scale").out.ifBlank { "1.0" }
-        val d = Regex("Override density: (\\d+)").find(raw("wm density").out)?.groupValues?.get(1) ?: "0"
-        val size = Regex("Override size: (\\d+x\\d+)").find(raw("wm size").out)?.groupValues?.get(1) ?: "0x0"
+        val pointer = raw("settings get system pointer_speed")
+        val window = raw("settings get global window_animation_scale")
+        val transition = raw("settings get global transition_animation_scale")
+        val animator = raw("settings get global animator_duration_scale")
+        val densityResult = raw("wm density")
+        val sizeResult = raw("wm size")
+        if (listOf(pointer, window, transition, animator, densityResult, sizeResult).any { it.code != 0 }) return null
+        val p = pointer.out.toIntOrNull() ?: return null
+        val w = window.out.trim().takeIf { it.isNotBlank() && it != "null" } ?: return null
+        val t = transition.out.trim().takeIf { it.isNotBlank() && it != "null" } ?: return null
+        val a = animator.out.trim().takeIf { it.isNotBlank() && it != "null" } ?: return null
+        if (!Regex("Physical density: \\d+").containsMatchIn(densityResult.out)) return null
+        if (!Regex("Physical size: \\d+x\\d+").containsMatchIn(sizeResult.out)) return null
+        val d = Regex("Override density: (\\d+)").find(densityResult.out)?.groupValues?.get(1) ?: "0"
+        val size = Regex("Override size: (\\d+x\\d+)").find(sizeResult.out)?.groupValues?.get(1) ?: "0x0"
         return listOf(p.toString(), w, t, a, d, size).joinToString("\n")
     }
 
@@ -323,11 +336,17 @@ class MainActivity : AppCompatActivity() {
                 val min = prefs.getString("refresh_min", "null") ?: "null"
                 out += restoreSettingValue("system", "peak_refresh_rate", peak)
                 out += restoreSettingValue("system", "min_refresh_rate", min)
-                prefs.edit().remove("refresh_saved").remove("refresh_peak").remove("refresh_min").apply()
             }
             out += restoreSystemProfile()
-            prefs.edit().remove("saved").remove("values").apply()
-            runOnUiThread { setBusy(false); log("Đã chạy khôi phục cấu hình gốc:\n" + out.joinToString("\n")); refreshInfo() }
+            val restoreFailed = out.any { it.startsWith("[ERR") }
+            if (!restoreFailed) {
+                prefs.edit().remove("saved").remove("values").remove("refresh_saved").remove("refresh_peak").remove("refresh_min").apply()
+            }
+            runOnUiThread {
+                setBusy(false)
+                log((if (restoreFailed) "Khôi phục chưa hoàn tất; bản sao lưu vẫn được giữ.\n" else "Khôi phục hoàn tất.\n") + out.joinToString("\n"))
+                refreshInfo()
+            }
         }
     }
 
@@ -500,6 +519,7 @@ class MainActivity : AppCompatActivity() {
         val sizeCmd = if (width == null || height == null) "# Keep current resolution" else "wm size ${width}x${height}"
         val script = """#!/system/bin/sh
 # TriDung System Tools 10.1 - reversible display and UI settings
+set -e
 BACKUP="/sdcard/TriDung_SystemTools_10_1.backup"
 
 save_backup() {
@@ -543,7 +563,257 @@ restore_settings() {
   restore_value system peak_refresh_rate "${'$'}R1"
   restore_value system min_refresh_rate "${'$'}R2"
   if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
-  case "${'$'}S" in [0-9]*x[0-9]*) wm size "${'$'}S" ;; *) wm size reset ;; esac
+  case "${'
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1073741824
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+        b.btnCleanCache.isEnabled = enabled
+        b.btnDiagnostics.isEnabled = enabled
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val errorBuffer = StringBuilder()
+        val errorReader = Thread {
+            BufferedReader(InputStreamReader(process.errorStream)).use { errorBuffer.append(it.readText()) }
+        }.apply { start() }
+        val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText().trim() }
+        val exitCode = process.waitFor()
+        errorReader.join()
+        Result(exitCode, output, errorBuffer.toString().trim())
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+}S" in [0-9]*x[0-9]*) wm size "${'
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1073741824
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+        b.btnCleanCache.isEnabled = enabled
+        b.btnDiagnostics.isEnabled = enabled
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val errorBuffer = StringBuilder()
+        val errorReader = Thread {
+            BufferedReader(InputStreamReader(process.errorStream)).use { errorBuffer.append(it.readText()) }
+        }.apply { start() }
+        val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText().trim() }
+        val exitCode = process.waitFor()
+        errorReader.join()
+        Result(exitCode, output, errorBuffer.toString().trim())
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+}S" ;; *) wm size reset ;; esac
+  rm -f "${'
+}
+
+case "${'$'}1" in
+  restore) restore_settings; exit $? ;;
+  apply|"")
+    save_backup
+    settings put system pointer_speed $p
+    settings put global window_animation_scale $a
+    settings put global transition_animation_scale $a
+    settings put global animator_duration_scale $a
+    $dpiCmd
+    $sizeCmd
+    $refreshCmd
+    echo "Settings applied. Use restore to revert."
+    ;;
+  clean-cache)
+    pm trim-caches 1073741824
+    ;;
+  *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
+esac
+""".trimIndent() + "\n"
+        try {
+            val dir = File(getExternalFilesDir(null), "brevent_modules").apply { mkdirs() }
+            val file = File(dir, "TriDung_SystemTools_10_1.sh")
+            file.writeText(script)
+            b.tvBreventPath.text = file.absolutePath
+            log("Đã xuất script 10.1 có backup/restore cho DPI, độ phân giải, Hz và lệnh dọn cache Android quản lý.")
+        } catch (e: Exception) { log("Xuất module lỗi: ${e.message}") }
+    }
+
+    private fun ready(): Boolean {
+        if (!Shizuku.pingBinder()) { log("Shizuku chưa chạy."); return false }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) { Shizuku.requestPermission(permissionCode); log("Đang yêu cầu quyền Shizuku."); return false }
+        return true
+    }
+
+    private fun updateStatus() {
+        val active = Shizuku.pingBinder()
+        val granted = active && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.tvShizukuStatus.text = when { !active -> "Shizuku: CHƯA CHẠY"; !granted -> "Shizuku: CHƯA CẤP QUYỀN"; else -> "Shizuku: SẴN SÀNG" }
+        if (!busy) { b.btnApply.isEnabled = granted; b.btnRestore.isEnabled = granted }
+    }
+
+    private fun setBusy(v: Boolean) {
+        busy = v
+        val enabled = !v && Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        b.btnApply.isEnabled = enabled
+        b.btnRestore.isEnabled = enabled
+        b.btnRequestShizuku.isEnabled = !v
+        b.btnGenerateBrevent.isEnabled = !v
+        b.btnCleanCache.isEnabled = enabled
+        b.btnDiagnostics.isEnabled = enabled
+    }
+
+    private data class Result(val code: Int, val out: String, val err: String)
+    private fun raw(command: String): Result = try {
+        val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val errorBuffer = StringBuilder()
+        val errorReader = Thread {
+            BufferedReader(InputStreamReader(process.errorStream)).use { errorBuffer.append(it.readText()) }
+        }.apply { start() }
+        val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText().trim() }
+        val exitCode = process.waitFor()
+        errorReader.join()
+        Result(exitCode, output, errorBuffer.toString().trim())
+    } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
+
+    private fun shell(command: String): String {
+        val r = raw(command)
+        return if (r.code == 0) "[OK] $command" else "[ERR ${r.code}] $command: ${r.err.ifBlank { r.out }}"
+    }
+    private fun log(s: String) { b.tvLog.text = s }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        Shizuku.removeBinderReceivedListener(binderReceived)
+        Shizuku.removeBinderDeadListener(binderDead)
+        worker.shutdown()
+        super.onDestroy()
+    }
+}
+}BACKUP"
   echo "Original settings restored."
 }
 
