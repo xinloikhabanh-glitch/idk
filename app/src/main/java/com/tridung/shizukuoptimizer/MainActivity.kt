@@ -523,7 +523,7 @@ set -e
 BACKUP="/sdcard/TriDung_SystemTools_10_1.backup"
 
 save_backup() {
-  [ -f "${'$'BACKUP}" ] && return 0
+  [ -f "${'$'}BACKUP" ] && return 0
   {
     settings get system pointer_speed
     settings get global window_animation_scale
@@ -533,43 +533,43 @@ save_backup() {
     settings get system min_refresh_rate
     wm density | sed -n 's/.*Override density: //p'
     wm size | sed -n 's/.*Override size: //p'
-  } > "${'$'BACKUP}"
-  [ "$(wc -l < "${'$'BACKUP}")" -ge 8 ] || { rm -f "${'$'BACKUP}"; echo "Could not save a complete backup."; exit 1; }
-  echo "Saved original settings to ${'$'BACKUP}"
+  } > "${'$'}BACKUP"
+  [ "$(wc -l < "${'$'}BACKUP")" -ge 8 ] || { rm -f "${'$'}BACKUP"; echo "Could not save a complete backup."; exit 1; }
+  echo "Saved original settings to ${'$'}BACKUP"
 }
 
 restore_value() {
-  NS="${'$'1"; KEY="${'$'2"; VALUE="${'$'3"
-  if [ "${'$'VALUE}" = "null" ] || [ -z "${'$'VALUE}" ]; then
-    settings delete "${'$'NS}" "${'$'KEY}"
+  NS="${'$'}1"; KEY="${'$'}2"; VALUE="${'$'}3"
+  if [ "${'$'}VALUE" = "null" ] || [ -z "${'$'}VALUE" ]; then
+    settings delete "${'$'}NS" "${'$'}KEY"
   else
-    settings put "${'$'NS}" "${'$'KEY}" "${'$'VALUE}"
+    settings put "${'$'}NS" "${'$'}KEY" "${'$'}VALUE"
   fi
 }
 
 restore_settings() {
-  if [ ! -f "${'$'BACKUP}" ]; then echo "Backup not found: ${'$'BACKUP}"; exit 1; fi
-  P=$(sed -n '1p' "${'$'BACKUP}")
-  W=$(sed -n '2p' "${'$'BACKUP}")
-  T=$(sed -n '3p' "${'$'BACKUP}")
-  A=$(sed -n '4p' "${'$'BACKUP}")
-  R1=$(sed -n '5p' "${'$'BACKUP}")
-  R2=$(sed -n '6p' "${'$'BACKUP}")
-  D=$(sed -n '7p' "${'$'BACKUP}")
-  S=$(sed -n '8p' "${'$'BACKUP}")
-  settings put system pointer_speed "${'$'P}"
-  settings put global window_animation_scale "${'$'W}"
-  settings put global transition_animation_scale "${'$'T}"
-  settings put global animator_duration_scale "${'$'A}"
-  restore_value system peak_refresh_rate "${'$'R1}"
-  restore_value system min_refresh_rate "${'$'R2}"
-  if [ -n "${'$'D}" ] && [ "${'$'D}" != "0" ]; then wm density "${'$'D}"; else wm density reset; fi
-  case "${'$'S}" in [0-9]*x[0-9]*) wm size "${'$'S}" ;; *) wm size reset ;; esac
-  rm -f "${'$'BACKUP}"
+  if [ ! -f "${'$'}BACKUP" ]; then echo "Backup not found: ${'$'}BACKUP"; exit 1; fi
+  P=$(sed -n '1p' "${'$'}BACKUP")
+  W=$(sed -n '2p' "${'$'}BACKUP")
+  T=$(sed -n '3p' "${'$'}BACKUP")
+  A=$(sed -n '4p' "${'$'}BACKUP")
+  R1=$(sed -n '5p' "${'$'}BACKUP")
+  R2=$(sed -n '6p' "${'$'}BACKUP")
+  D=$(sed -n '7p' "${'$'}BACKUP")
+  S=$(sed -n '8p' "${'$'}BACKUP")
+  settings put system pointer_speed "${'$'}P"
+  settings put global window_animation_scale "${'$'}W"
+  settings put global transition_animation_scale "${'$'}T"
+  settings put global animator_duration_scale "${'$'}A"
+  restore_value system peak_refresh_rate "${'$'}R1"
+  restore_value system min_refresh_rate "${'$'}R2"
+  if [ -n "${'$'}D" ] && [ "${'$'}D" != "0" ]; then wm density "${'$'}D"; else wm density reset; fi
+  case "${'$'}S" in [0-9]*x[0-9]*) wm size "${'$'}S" ;; *) wm size reset ;; esac
+  rm -f "${'$'}BACKUP"
   echo "Original settings restored."
 }
 
-case "${'$'1}" in
+case "${'$'}1" in
   restore) restore_settings ;;
   apply|"")
     save_backup
