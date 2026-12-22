@@ -229,7 +229,7 @@ class MainActivity : AppCompatActivity() {
         setBusy(true)
         worker.execute {
             val before = StatFs(android.os.Environment.getDataDirectory().absolutePath).availableBytes
-            val result = raw("pm trim-caches 1G")
+            val result = raw("pm trim-caches 1073741824")
             val after = StatFs(android.os.Environment.getDataDirectory().absolutePath).availableBytes
             val delta = after - before
             val change = String.format(Locale.US, "%+.1f MB", delta.toDouble() / (1024.0 * 1024.0))
@@ -256,7 +256,7 @@ class MainActivity : AppCompatActivity() {
         val width = if (widthText.isEmpty()) null else widthText.toIntOrNull()
         val height = if (heightText.isEmpty()) null else heightText.toIntOrNull()
         if ((widthText.isEmpty()) != (heightText.isEmpty()) || (widthText.isNotEmpty() &&
-            (width == null || height == null || width !in 320..3000 || height !in 480..6000 || width.toFloat() / height.toFloat() !in 0.35f..1.2f))) {
+            (width == null || height == null || width !in 320..3000 || height !in 480..6000 || width.toFloat() / height.toFloat() !in 0.35f..2.8f))) {
             log("Nhập đủ chiều rộng và chiều cao hợp lệ (320–3000 × 480–6000 px)."); return
         }
         setBusy(true)
@@ -496,7 +496,7 @@ class MainActivity : AppCompatActivity() {
         val heightText = b.etResolutionHeight.text.toString().trim()
         val width = if (widthText.isEmpty()) null else widthText.toIntOrNull()
         val height = if (heightText.isEmpty()) null else heightText.toIntOrNull()
-        if ((widthText.isEmpty()) != (heightText.isEmpty()) || (widthText.isNotEmpty() && (width == null || height == null || width !in 320..3000 || height !in 480..6000 || width.toFloat()/height.toFloat() !in 0.35f..1.2f))) { log("Nhập đủ chiều rộng và chiều cao hợp lệ trước khi xuất script."); return }
+        if ((widthText.isEmpty()) != (heightText.isEmpty()) || (widthText.isNotEmpty() && (width == null || height == null || width !in 320..3000 || height !in 480..6000 || width.toFloat()/height.toFloat() !in 0.35f..2.8f))) { log("Nhập đủ chiều rộng và chiều cao hợp lệ trước khi xuất script."); return }
         val sizeCmd = if (width == null || height == null) "# Keep current resolution" else "wm size ${width}x${height}"
         val script = """#!/system/bin/sh
 # TriDung System Tools 10.1 - reversible display and UI settings
@@ -603,9 +603,14 @@ esac
     private fun raw(command: String): Result = try {
         val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
         val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
-        val out = BufferedReader(InputStreamReader(process.inputStream)).readText().trim()
-        val err = BufferedReader(InputStreamReader(process.errorStream)).readText().trim()
-        Result(process.waitFor(), out, err)
+        val errorBuffer = StringBuilder()
+        val errorReader = Thread {
+            BufferedReader(InputStreamReader(process.errorStream)).use { errorBuffer.append(it.readText()) }
+        }.apply { start() }
+        val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText().trim() }
+        val exitCode = process.waitFor()
+        errorReader.join()
+        Result(exitCode, output, errorBuffer.toString().trim())
     } catch (e: Exception) { Result(-1, "", e.message ?: "Unknown error") }
 
     private fun shell(command: String): String {
