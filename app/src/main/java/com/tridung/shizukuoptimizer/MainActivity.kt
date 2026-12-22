@@ -561,7 +561,7 @@ case "${'$'}1" in
     echo "Settings applied. Use restore to revert."
     ;;
   clean-cache)
-    pm trim-caches 1G
+    pm trim-caches 1073741824
     ;;
   *) echo "Usage: sh TriDung_SystemTools_10_1.sh [apply|restore|clean-cache]"; exit 2 ;;
 esac
